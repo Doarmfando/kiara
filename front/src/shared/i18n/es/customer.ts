@@ -1,0 +1,16 @@
+export const customer = {
+  label: 'Cliente',
+  search: 'Buscar por nombre o teléfono',
+  searching: 'Buscando',
+  noResults: 'No se encontró. Regístralo como cliente nuevo.',
+  newCustomer: 'Nuevo cliente',
+  existingCustomer: 'Buscar cliente registrado',
+  change: 'Cambiar',
+  fullName: 'Nombre',
+  phone: 'Teléfono (9 dígitos)',
+  nameRequired: 'Escribe el nombre (al menos 2 letras).',
+  phoneInvalid: 'El teléfono debe tener 9 dígitos.',
+  chooseOne: 'Elige un cliente o registra uno nuevo.',
+  phoneTaken: 'Ese teléfono ya está registrado. Se usará el cliente existente.',
+  existingWithPhone: (phone: string) => `Cliente registrado con teléfono ${phone}`,
+}

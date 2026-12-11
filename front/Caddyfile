@@ -1,0 +1,20 @@
+# Sirve el build y reenvia /api a la API por la red privada de Railway (mismo origen, ADR-05).
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$API_INTERNAL_URL}
+	}
+
+	handle {
+		root * /srv
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,90 @@
+# Bitácora
+
+Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
+
+## 2026-12-10 (America/Lima) Textos más simples
+
+- Tarea: §8.
+- Hecho: Inicio ya no muestra "Jornada de 15:00 a 02:00". "Saldo" y "Saldo pendiente" pasan a "Falta cobrar" en `shared/i18n/es` (pantallas y avisos de error). Nuevas reglas GEN-11 (textos de la app con palabras del día a día) y GEN-12 (respuestas simples, sin códigos internos), FE-14, y las mismas en `prompt-1-backend-api-sdd.md`, `prompt-2-frontend-fsd-docs.md` y los tres `AGENTS.md`.
+- Decisión: los `prompt-*.md` se editaron a pedido del usuario; antes decían "No se editan" y ahora "Se editan solo cuando el usuario lo pide". La columna "Saldo" del Excel queda igual, porque es la palabra del contador.
+- Verificación: `tsc -b` y `oxlint` sin errores. No se revisó en navegador.
+
+## 2026-12-10 (America/Lima) Front completo: Inicio, Alquileres, Usuarios y reporte
+
+- Tarea: §7.3; PEN-12, la parte front de PEN-13, PEN-14 y PEN-15, y lo que faltaba de PEN-08 (guarda por rol y "Sin acceso"). SPEC-13 a SPEC-16.
+- Hecho: componentes de shadcn `dialog`, `checkbox`, `switch`, `table`, `textarea` y `native-select` con su CLI (usan `radix-ui`, ya instalado: sin dependencias nuevas). `shared`: `withQuery` y `download` en el cliente, `lib/dates.ts` (Lima), `lib/money.ts` (céntimos), textos nuevos, `form-field`, `page-state` y `reason-dialog`. Entidades `reservation`, `customer` y `user`. Features `reservation-form`, `reservation-cancel`, `payments`, `report-download` y `user-manage`. Páginas `home`, `reservations`, `reservation-new`, `reservation-detail`, `reservation-edit`, `users`, `user-new` y `user-edit`. Menú con Alquileres y Usuarios (este solo para S y A).
+- API: nuevo `GET /api/users/{id}` para la pantalla de editar (contrato y SPEC-02 actualizados, prueba nueva; 98 pruebas). Inicio vuelve a entregar los bloques libres sueltos, como pide SPEC-13.
+- Decisión: campo de fecha nativo y `NativeSelect` en lugar de una librería de calendario; tope de 12 horas en la lista de horas de fin; `useWatch` en lugar de `watch` por el aviso del React Compiler. Detalles en SPEC-14.
+- Verificación: `pnpm lint` 0 avisos; `pnpm build` correcto (sigue el aviso de tamaño B-20); búsquedas de importaciones de FSD y de colores vacías. Vite compila cada página nueva y los endpoints de lectura responden por el proxy con la cuenta de administradora. No se probó en navegador ni se escribieron datos en la base local.
+- Pendiente: §7.4 revisión en navegador (celular y laptop); PEN-05 Railway; PEN-16 pruebas del front.
+
+## 2026-12-10 (America/Lima) API completa: clientes, reservas, pagos, Inicio, usuarios y Excel
+
+- Tarea: §7.1, §7.2; PEN-10, PEN-11 y la parte API de PEN-13, PEN-14 y PEN-15 (SPEC-02 a SPEC-08).
+- Hecho: `app/core/timezone.py` (hora de Lima y `Now` inyectable), `app/core/schemas.py` (montos, horas, paginación), `unit_of_work` en `app/core/db.py`. Módulos `courts`, `customers`, `reservations` (con `availability.py`), `dashboard`, `users` (gestión) y `reports`. Relaciones ORM en reservas y pagos, sin cambio de esquema.
+- Decisión: la ruta confirma la transacción con `unit_of_work` y el servicio no confirma (AR-02 corregida: decía lo contrario). `court_id` opcional (una sola cancha). Nuevo error `PAYMENT_ALREADY_VOIDED`. Detalles en `api.md`, sección "Detalles fijados al implementar".
+- Verificación: `uv run pytest` 97 pruebas pasan, incluida la de cuatro reservas simultáneas por el mismo horario (repetida 5 veces). `ruff check`, `ruff format --check` y `alembic check` limpios. Las pruebas usan la fixture `make_user`, que ahora confirma su punto de guardado para que un rollback de una ruta no la borre.
+- Pendiente: el front (§7.3).
+
+## 2026-12-10 (America/Lima) Entorno local y usuarios iniciales
+
+- Tarea: §6.1, §6.2.
+- Hecho: tras reiniciar la PC se encendió PostgreSQL con `pg_ctl` y se levantaron la API (8000) y el front (5173). Nueva migración de datos `6622c7e7a89b` con dos superadmin y un admin (MD-11, ADR-17); solo lleva hashes argon2, generados con `hash_password` de la app. Prueba `test_initial_users_are_seeded`. Actualizados IN-41, MD-11, ADR-17.
+- Decisión: usuarios iniciales por migración, a pedido del usuario, con `ON CONFLICT DO NOTHING` para no chocar con usuarios creados por el comando.
+- Verificación: `alembic upgrade head` aplicado en `kiara` y `alembic check` limpio; `uv run pytest` 28 pruebas pasan; `ruff check` y `ruff format` sin errores. Login y `GET /api/auth/me` comprobados con los tres usuarios a través del proxy del front; una contraseña incorrecta da 401. No se probó en navegador.
+- Pendiente: §6.3 (contraseñas fuertes antes de abrir al público), §5.4 (prueba en navegador), §4.4 (servicio de Windows); siguiente PEN-10.
+
+## 2026-12-10 (America/Lima) Marco del frontend y login
+
+- Tarea: §5.3, PEN-08, PEN-09, SPEC-11, SPEC-12.
+- Hecho: instaladas las librerías de ADR-11 (react-router 8, TanStack Query, react-hook-form, zod 4, @hookform/resolvers, sonner) y los componentes de shadcn `sidebar`, `input`, `label`, `skeleton` (con `sheet`, `separator`, `tooltip`, `use-mobile`). Creados `shared/api` (cliente único y `ApiError`), `shared/i18n`, `shared/config/routes.ts`, `entities/session`, `features/auth`, `widgets/app-shell`, `pages/login`, `pages/home` (solo título), `pages/not-found`, y en `app/` proveedores, router a demanda, guardas, pantallas de carga y error y `ErrorBoundary`.
+- Decisión: `sonner` directo, sin el envoltorio de shadcn (B-18). La redirección tras el login la hace el guard de `/login`. Un 401 en cualquier petición deja la sesión en `null` y el guard lleva al login.
+- Verificación: `pnpm lint` sin avisos (tras la excepción de B-19); `pnpm build` correcto con aviso de tamaño (B-20); búsquedas de importaciones de FSD vacías; sin colores fuera de `tokens.css`. No se probó en navegador ni se levantaron servidores.
+- Pendiente: §5.2 (superadmin) y §5.4 (prueba en navegador); siguiente PEN-10 (clientes, reservas y disponibilidad en la API).
+
+## 2026-12-10 (America/Lima) Autenticación y comando de superadmin
+
+- Tarea: §5, PEN-07, SPEC-01.
+- Hecho: `app/core/errors.py` (forma `{code, message, details}`, validación con 400, errores del framework e inesperados), `app/core/security.py` (argon2 y JWT), `app/core/deps.py` (sesión por cookie y `require_roles`), módulo `auth` (login, logout, me), `users/service.py` (`create_superadmin`), `app/cli.py`. En producción se desactivan `/api/docs` y `/api/openapi.json` (BE-08).
+- Decisión: logout responde 204 aunque no haya sesión. Si el usuario no existe se verifica contra un hash de referencia para no revelar usuarios por el tiempo de respuesta.
+- Verificación: `uv run pytest` 27 pruebas pasan (14 nuevas de autenticación, que cubren CA-01 a CA-06 más usuario en mayúsculas, token manipulado, logout, error 400 con forma fija y cuerpo de formulario rechazado). `ruff check`, `ruff format --check` y `alembic check` sin errores. `python -m app.cli create-superadmin --help` corre. No se creó ningún superadmin real ni se levantó el servidor.
+- Pendiente: el usuario crea su superadmin (§5.2); siguiente PEN-08 (marco del frontend) o PEN-10 (reservas en la API).
+
+## 2026-12-10 (America/Lima) Totales del día también para el trabajador
+
+- Tarea: §4.5.
+- Hecho: solo documentación. DA-11 precisada: todos los roles ven en Inicio los totales de la jornada actual (cobrado Yape, efectivo, saldo pendiente); nadie ve acumulados de otros días en pantalla (solo en el Excel, para S y A). `totals` deja de ser `null` para el trabajador. Actualizados SPEC-06, SPEC-13, SPEC-14, `api.md`, contexto (RQ-18), diseño y E2E-02.
+- Verificación: no aplica; no se tocó código.
+- Pendiente: PEN-07 (autenticación y superadmin).
+
+## 2026-12-10 00:50 (America/Lima) Instancia local, esquema inicial y últimas DA
+
+- Tarea: §4, PEN-06.
+- Hecho: no había servidor en el puerto 5432 (programas de PostgreSQL 17 instalados, carpeta de datos vacía y sin servicio). Se creó una instancia nueva con `initdb` (usuario `atlas`, UTF8, zona America/Lima) y se encendió con `pg_ctl`; bases `kiara` y `kiara_test`. Modelos de users, courts, customers, reservations y payments; migración inicial con `btree_gist`, restricción de exclusión y cancha inicial (40.00 por hora, jornada 15:00 a 02:00). `api/.env` local creado (no versionado). DA-01, DA-07, DA-12 a DA-15 resueltas; BE-25, SPEC-02 y SPEC-15 cambian para que el administrador cree administradores.
+- Decisión: la instancia no quedó como servicio de Windows por falta de permisos de administrador (IN-06, B-33).
+- Verificación: `uv run pytest` 14 pruebas pasan (13 de esquema contra `kiara_test`: cruces rechazados con 23P01, contiguas permitidas, anulada libera el horario, cruce de medianoche, otra cancha sin conflicto, checks de anulación, teléfono, pago y usuario). `uv run alembic upgrade head` en `kiara` correcto; `uv run alembic check` sin operaciones pendientes; `ruff check` y `ruff format --check` sin errores. Tablas visibles en `kiara`. No se abrió DBeaver.
+- Pendiente: registrar el servicio (§4.4); confirmar §4.5; PEN-07 (autenticación y superadmin).
+
+## 2026-12-10 (America/Lima) Tarifa fija, jornada nocturna y revisión final de la documentación
+
+- Tarea: §3.
+- Hecho: solo documentación. ADR-15 (tarifa única `courts.hourly_rate` = 40.00, propuesta en el formulario, siempre editable) reemplaza a ADR-13; ADR-16 (jornada de 15:00 a 02:00 para Inicio y disponibilidad; reservas a cualquier hora). Retirados antes de implementarse: tabla `court_rates` (MD-25 a MD-27), `GET /api/pricing/quote`, `GET /api/courts/{id}/rates` y PEN-18. Nuevas reglas BE-27 (cambiada) y BE-28; MD-20, MD-21 y MD-23. Actualizadas SPEC-03, SPEC-04, SPEC-06, SPEC-08, SPEC-13, SPEC-14 y SPEC-16; RQ-17 y RQ-19. DA-05, DA-08, DA-19 y DA-20 resueltas. Revisión de cobertura del pedido original: todos los puntos tienen RQ y SPEC.
+- Decisión: la tarifa ya no es una tabla sino un campo; "madrugada" se toma como 02:00 (ajustable en la base).
+- Verificación: búsqueda de referencias retiradas (`court_rates`, `pricing/quote`, `OUTSIDE_BUSINESS_HOURS`) solo en entradas marcadas como retiradas. No se tocó código.
+- Pendiente: DA-01, DA-07, DA-12 a DA-15 siguen con su valor por defecto; PEN-05 (Railway) y PEN-06 (modelos y migración).
+
+## 2026-12-10 (America/Lima) Respuestas a DA-02, DA-03, DA-05, DA-08 y DA-11
+
+- Tarea: §2.
+- Hecho: solo documentación. ADR-13 (tarifas en tabla `court_rates`, monto sugerido editable) y ADR-14 (reserva por inicio y duración, pasos de 30 minutos, sin horario de atención, puede pasar de medianoche). Nueva SPEC-08 de tarifas. Actualizadas SPEC-03, SPEC-04, SPEC-06, SPEC-07 (columnas elegibles e `include_cancelled`), SPEC-13, SPEC-14, SPEC-16, `api.md`, `_base_de_datos.md`, reglas BE-21 y BE-27, contexto (RQ-04, RQ-13, RQ-14, RQ-17, RQ-18) y roadmap (PEN-18). Nuevas DA-19 y DA-20.
+- Decisión: se retira el error `OUTSIDE_BUSINESS_HOURS` y los campos `opens_at`/`closes_at` como horario obligatorio (MD-22). La entrada de reserva usa `duration_minutes` en lugar de `end_time`.
+- Verificación: no aplica; no se tocó código.
+- Pendiente: confirmar la interpretación de DA-08 (§2.5); detalle de tarifas; DA-19 y DA-20.
+
+## 2026-12-09 23:50 (America/Lima) Documentación y proyectos base
+
+- Tarea: §1, PEN-01 a PEN-04.
+- Hecho: stack elegido (ADR-01 a ADR-12); `docs/` y `AGENTS.md` en raíz, `api/` y `front/`. `front/` creado con create-vite 9.4 (React 19, TypeScript 7, Vite 8, oxlint), Tailwind v4 y shadcn/ui (base Radix, preset Nova) con alias hacia `src/shared/`, tokens en `src/app/styles/tokens.css`. `api/` creado con uv (Python 3.13), FastAPI, configuración por entorno, sesión de SQLAlchemy, Alembic inicializado sin migraciones y `GET /api/health`. Dockerfile y `railway.json` en ambos; Caddyfile en `front/`.
+- Decisión: monorepo con docs únicos (ADR-01); mismo origen con Caddy y cookie HttpOnly (ADR-07); estado de reserva separado del de pago (ADR-09). Los términos "pendiente, pagó, anular" se reemplazan por los del glosario de `docs/contexto/README.md`.
+- Verificación: en `front/`, `corepack pnpm lint` sin avisos y `corepack pnpm build` correcto. En `api/`, `uv run pytest` (1 prueba pasa), `uv run ruff check .` y `uv run ruff format --check .` sin errores. No se construyeron las imágenes Docker (Docker Desktop no estaba corriendo) ni se desplegó en Railway. No se probó Alembic contra una base real (no hay credenciales aún).
+- Pendiente: respuestas a las DA; PEN-05 (Railway) cuando haya credenciales; PEN-06 (modelos y migración).

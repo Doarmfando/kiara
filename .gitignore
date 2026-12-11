@@ -1,0 +1,7 @@
+.env
+.env.local
+.DS_Store
+Thumbs.db
+
+# Plantillas de origen de la documentacion (no se suben)
+prompt-*.md

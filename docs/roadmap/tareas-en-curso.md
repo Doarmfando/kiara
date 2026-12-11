@@ -1,0 +1,88 @@
+# Tareas en curso
+
+Leyenda: `[ ]` pendiente, `[~]` en curso, `[x]` hecho y verificado, `[?]` duda abierta.
+
+Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y frase exacta; luego se vuelve tarea con número de sección (§n) y, si es una mejora, PEN. Los descartados se tachan con su motivo, no se borran.
+
+## Pedidos, tal como llegaron
+
+- 2026-12-09: "leee todo y generame docs y creame los proyectos de api y frontend, sin codificar mas cosas , ten en cuenta q lo desplegaremos en railway". Acompañado de la descripción del negocio, las cuatro vistas, los roles, los requisitos funcionales y el pedido de elegir el stack más rápido y sencillo (resumidos en `docs/contexto/README.md`).
+
+- 2026-12-10: respuestas a las DA, tal como llegaron:
+  - "02, por defecto siempre q entre un cliente al momento de registrar muestra la pantalla , detalle o modal, q va a durar una hora, hora de inicio y entrada, no hay nada administrativo ni fijo porque pueden ser 2 horas 30 minutos y mas,"
+  - "03, mmm si te refieres a defecto podria ser pero puede ser 1 hora creo,"
+  - "05, mmmmm hay una tarifa por hor el tiempo, luego te comento, pero no debe ser fijo, el sistema solo lo recomienda al momento de registrar el alquiler del cliente,"
+  - "08 las columnas , debe dar la opcion al momento de exportar, pero por defecto debe estar en no mostrar"
+  - "11 si el trabajador o usuario debe ver principalmente el crud, para q tenga un seguimiento pero no podra descargar en excel ni crear usuarios , pero no cuanto van ganando perfecto"
+
+- 2026-12-10, segunda respuesta, tal como llegó: "son 40 soles por hora, recuerda q solo son recomendaciones, osea lo puede editar libre siempre ,a hora si, 1 el 08 se supone q al abrir el boton de descargar el excel, te pregunta q fechas y ahi debe preguntarte si quiere los anulados , a eso me refiero por defecto a q no los quiere, 2 el detalle de tarifa nunca cambia, es 40 soles por hora y generalmente alquila por hora, pero deja q kiara ingrese lo q sea, solo ponlo en el formulario para ahorrar tiempo 3 por defecto desde las 3 pm hasta la madrugada, generalmente no trabaja en las mañanas, pero igual ten en cuenta q debe poder ser libre 4. las tarifas la dueña nos lo dicem, no gestionaremos eso, ella lo ingresara cada vez q registre algo, en el formulario por ejemplo se mostraria de frente 40 pero ella lo puede editar (xq una hora es 40 soles="
+- 2026-12-10: "todo ok cierto? deja listo la docu", junto con el pedido original pegado de nuevo para revisar.
+
+- 2026-12-10, tercera respuesta, tal como llegó: "01, solo al crud, y al inicio lo necesario para estar enterado, no debe ver exportar excel ni ver ganancias totales, solo del dia, 07 si, 12 claro 13 si obligatorio, q anote siempre eso 14 tambnien admins pero no superadminst 15 claro sin limites crea las bds te paso mis credenciales crea una instancia q se llame asi y q funcione correctamente en dbeaver contrasena q sea [omitida]" (con captura de DBeaver: localhost, 5432, usuario atlas). Luego: "no lo he creado falta crear".
+
+- 2026-12-10: "continua bro".
+
+- 2026-12-10: "reinicie la pc, levanta local". Luego pidió crear dos superadmin y un admin con contraseñas dadas en el chat (no se copian aquí) y: "dejalos como migraciones".
+
+## §8 Textos simples (2026-12-10)
+
+Pedidos, tal como llegaron: "xq dice Jornada de 15:00 a 02:00? encontre algo asi jajaja", "aya quitalo", "q es Saldo S/ 0.00 ???", "no deberia decir entonces falta?", "no seamos tan tecnicos porfa", "ok, si falto eso en los prompts maestros lo colocas".
+
+- [x] §8.1 Quitada la línea "Jornada de 15:00 a 02:00" de Inicio.
+- [x] §8.2 "Saldo" pasa a "Falta cobrar" en pantallas y avisos. El Excel del contador sigue con "Saldo".
+- [x] §8.3 Reglas de lenguaje simple en los prompts maestros y en las reglas del proyecto (GEN-11, GEN-12, FE-14).
+
+## §7 Resto del sistema, primero la API y luego el front (2026-12-10)
+
+Pedido, tal como llegó: "ok sigue trabajando todo ejecuta las misgraciones ve por partes primero el api y luego el front".
+
+- [x] §7.1 Migraciones aplicadas en `kiara` (`alembic upgrade head`, `alembic check` limpio).
+- [x] §7.2 API: PEN-10 (clientes, canchas, reservas, disponibilidad), PEN-11 (pagos), y la parte API de PEN-13 (Inicio), PEN-14 (usuarios) y PEN-15 (Excel). 97 pruebas.
+- [x] §7.3 Front: PEN-12 (Alquileres), PEN-13 (Inicio), PEN-14 (usuarios, guarda por rol y "Sin acceso"), PEN-15 (descarga del Excel). Verificado por lint, build y proxy; sin navegador.
+- [ ] §7.4 Revisar todo en el navegador, en celular y laptop (§5.4).
+
+## §6 Entorno local y usuarios iniciales (2026-12-10)
+
+- [x] §6.1 Levantar local tras reiniciar: PostgreSQL, API en 8000 y front en 5173; `/api/health` responde directo y por el proxy del front.
+- [x] §6.2 Usuarios iniciales como migración `6622c7e7a89b` (MD-11, ADR-17), aplicada en `kiara`; login comprobado con los tres.
+- [ ] §6.3 Cambiar esas contraseñas por unas fuertes antes de abrir el sistema al público (necesita PEN-14).
+
+## §5 Autenticación (2026-12-10)
+
+- [x] §5.1 PEN-07: login, logout, `me`, cookie, dependencias de rol, errores con forma fija y comando `create-superadmin` (SPEC-01).
+- [x] §5.2 Usuarios de los desarrolladores y de la dueña en la base local: resuelto por la migración de §6.2.
+- [x] §5.3 PEN-08 y PEN-09: marco, guardas, login y logout en el front (SPEC-11, SPEC-12), verificados por compilación.
+- [ ] §5.4 Probar el login en el navegador (API en 8000 y front en 5173) cuando el usuario lo autorice.
+
+## §4 Decisiones restantes e instancia local (2026-12-10)
+
+- [x] §4.1 DA-01, DA-07, DA-12, DA-13, DA-14 (administrador crea administradores, no superadmins) y DA-15 resueltas en docs.
+- [x] §4.2 Instancia PostgreSQL local `kiara` creada y encendida; bases `kiara` y `kiara_test` (IN-05).
+- [x] §4.3 PEN-06: modelos, migración inicial aplicada en `kiara`, pruebas de esquema.
+- [ ] §4.4 Registrar la instancia como servicio de Windows (necesita terminal de administrador, IN-06).
+- [x] §4.5 Respuesta del 2026-12-10, tal como llegó: "si lo del dia nomas actual no todo". El trabajador ve los totales del día actual, nunca acumulados (DA-11; SPEC-06, SPEC-13).
+
+## §3 Tarifa fija y jornada (2026-12-10)
+
+- [x] §3.1 Tarifa 40 soles por hora, propuesta en el formulario y siempre editable; sin gestión de tarifas (ADR-15, SPEC-08, SPEC-14). Retirados `court_rates`, cotización y PEN-18.
+- [x] §3.2 Jornada por defecto de 15:00 a 02:00 para las vistas del día, reservas libres a cualquier hora (ADR-16, SPEC-04, SPEC-06, SPEC-13, SPEC-14).
+- [x] §3.3 DA-08 confirmada: al descargar se preguntan fechas y si incluir anuladas, por defecto no (SPEC-16).
+- [x] §3.4 Revisión de la documentación contra el pedido original.
+
+## §2 Respuestas a decisiones abiertas (2026-12-10)
+
+- [x] §2.1 DA-02 y DA-03: duración propuesta 1 hora, libre en pasos de 30 minutos, sin horario fijo (ADR-14; SPEC-04, SPEC-14).
+- [x] §2.2 DA-05 (parcial): monto sugerido por tarifa, editable (ADR-13; SPEC-08, SPEC-14). Falta el detalle de tarifas.
+- [x] §2.3 DA-08: columnas a elegir al exportar; anuladas ocultas por defecto (SPEC-07, SPEC-16).
+- [x] §2.4 DA-11: trabajador centrado en el CRUD, sin totales, sin Excel ni usuarios (SPEC-06, SPEC-13, SPEC-14).
+- [x] §2.5 Confirmada la interpretación de DA-08 (ver §3.3).
+- [x] §2.6 Respondidas DA-05, DA-19 y DA-20 (ver §3).
+
+## §1 Documentación y proyectos base (2026-12-09)
+
+- [x] §1.1 Elegir stack (ADR-01 a ADR-12).
+- [x] §1.2 Generar `docs/` y los `AGENTS.md`.
+- [x] §1.3 Crear `front/` (PEN-01, PEN-02, PEN-03).
+- [x] §1.4 Crear `api/` (PEN-04).
+- [x] §1.5 Dejar listo el despliegue en Railway: Dockerfile y `railway.json` en cada servicio, Caddyfile en `front/`. El despliegue real es PEN-05.
+- [?] §1.6 Respuestas a DA-01 a DA-18 (`docs/decisiones/README.md`).
