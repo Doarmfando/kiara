@@ -30,7 +30,7 @@ Pedidos, tal como llegaron: "subelo a ese repo, has gitignore los prompts md" (r
 
 - [x] §9.1 `prompt-*.md` fuera del repo (`.gitignore`); primer commit local.
 - [x] §9.2 Logo de Atlas en la barra lateral en lugar del nombre "Kiara" (por ahora). La barra de arriba en celular y el login siguen diciendo "Kiara".
-- [ ] §9.3 Subir a GitHub: la cuenta con sesión en esta PC no tiene permiso de escritura en el repo.
+- [x] §9.3 Subido a GitHub, rama `main` (el primer intento falló por permisos; el segundo pasó).
 
 ## §8 Textos simples (2026-12-10)
 
