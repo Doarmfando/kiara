@@ -1,10 +1,10 @@
 export const nav = {
   appName: 'Kiara',
-  logoAlt: 'Atlas',
+  brandName: 'Atlas',
   home: 'Inicio',
   reservations: 'Alquileres',
   users: 'Usuarios',
-  openMenu: 'Abrir menú',
+  toggleMenu: 'Mostrar u ocultar el menú',
   roles: {
     superadmin: 'Superadmin',
     admin: 'Administrador',

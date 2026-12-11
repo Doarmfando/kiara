@@ -8,7 +8,7 @@
 
 ## Propios (existente)
 
-- `widgets/app-shell`: `AppShell` (marco con `SidebarProvider`, barra superior en móvil) y `AppSidebar` (menú por rol, usuario y "Salir").
+- `widgets/app-shell`: `AppShell` (marco con `SidebarProvider`, barra superior con el botón de menú en celular y escritorio) y `AppSidebar` (menú por rol, usuario y "Salir").
 - `features/auth`: `LoginForm`, `LogoutButton`.
 - `app/router/system-screens.tsx`: `LoadingScreen`, `ErrorScreen`; `pages/not-found`.
 

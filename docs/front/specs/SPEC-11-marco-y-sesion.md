@@ -25,7 +25,7 @@ Todas salvo `/login`. Sin sesión: `/login?next=...`. Rol sin permiso: pantalla 
 
 ## Escritorio y móvil
 
-- Escritorio (`md:` y más): barra lateral fija con Inicio, Alquileres y, para S y A, Usuarios; nombre y rol del usuario abajo con salir.
+- Escritorio (`md:` y más): barra lateral con el logo de Atlas, Inicio, Alquileres y, para S y A, Usuarios; nombre y rol del usuario abajo con salir. Se oculta y se vuelve a mostrar con el botón de menú de la barra superior (o Ctrl+B). Al recargar vuelve a mostrarse.
 - Móvil: barra superior con título de la página y botón de menú (ícono con `aria-label`) que abre un `Sheet` con lo mismo.
 
 ## Textos

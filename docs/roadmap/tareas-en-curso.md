@@ -29,8 +29,9 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 Pedidos, tal como llegaron: "subelo a ese repo, has gitignore los prompts md" (repo `Doarmfando/kiara`), y luego "intenta de nuevo pero antes agrega el logo de atlas en el sidabar EN VEZ DEL NOMBRE KIARA, de momento ok?".
 
 - [x] §9.1 `prompt-*.md` fuera del repo (`.gitignore`); primer commit local.
-- [x] §9.2 Logo de Atlas en la barra lateral en lugar del nombre "Kiara" (por ahora). La barra de arriba en celular y el login siguen diciendo "Kiara".
+- [x] §9.2 Logo de Atlas en la barra lateral en lugar del nombre "Kiara" (por ahora), con la palabra "ATLAS" debajo ("pero agrega la palabra Atlas junto o debajo del logo p broder no solo el icono"). La barra de arriba en celular y el login siguen diciendo "Kiara".
 - [x] §9.3 Subido a GitHub, rama `main` (el primer intento falló por permisos; el segundo pasó).
+- [x] §9.4 Botón de menú también en escritorio para ocultar y mostrar la barra lateral. Pedido: "comitea y pushea entonces pero antes, a ese sidebar en la vista de computadora falta la amborgueza para minimizar el sidebar como el q tiene el modo celuilar".
 
 ## §8 Textos simples (2026-12-10)
 

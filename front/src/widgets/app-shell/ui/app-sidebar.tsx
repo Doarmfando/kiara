@@ -30,11 +30,10 @@ export function AppSidebar({ user }: Props) {
   return (
     <Sidebar>
       <SidebarHeader className="px-4 py-4">
-        <img
-          src="/logo-atlas.webp"
-          alt={t.nav.logoAlt}
-          className="h-12 w-auto self-start mix-blend-multiply"
-        />
+        <div className="inline-flex flex-col items-center gap-1 self-start">
+          <img src="/logo-atlas.webp" alt="" className="h-10 w-auto mix-blend-multiply" />
+          <span className="text-sm font-bold tracking-[0.2em] uppercase">{t.nav.brandName}</span>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

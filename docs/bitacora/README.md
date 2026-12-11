@@ -2,10 +2,17 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-10 (America/Lima) Botón de menú en escritorio
+
+- Tarea: §9.4.
+- Hecho: la barra superior de `AppShell` ya no se oculta en escritorio; ahí solo lleva el botón de menú (`SidebarTrigger`), que oculta y muestra la barra lateral (modo `offcanvas` de shadcn; también con Ctrl+B). En celular sigue igual, con el nombre de la app. Texto del botón: `nav.toggleMenu` ("Mostrar u ocultar el menú") en lugar de `nav.openMenu`. Actualizados SPEC-11, `responsive.md` y `componentes.md`.
+- Decisión: al recargar, la barra lateral vuelve a mostrarse. El componente de shadcn guarda la elección en una cookie, pero en esta app nadie la lee; no se agregó.
+- Verificación: `pnpm lint` 0 avisos y `pnpm build` correcto. No se revisó en navegador.
+
 ## 2026-12-10 (America/Lima) Logo de Atlas en la barra lateral
 
 - Tarea: §9.2.
-- Hecho: `front/public/logo-atlas.webp` (copiado del proyecto de la landing de Atlas) se muestra en la cabecera de la barra lateral en lugar del texto "Kiara". Texto alternativo en `nav.logoAlt`. `mix-blend-multiply` para que el fondo blanco de la imagen no se note sobre el fondo de la barra.
+- Hecho: `front/public/logo-atlas.webp` (copiado del proyecto de la landing de Atlas) se muestra en la cabecera de la barra lateral en lugar del texto "Kiara", con la palabra "ATLAS" debajo, igual que en la landing (pedido: "pero agrega la palabra Atlas junto o debajo del logo p broder no solo el icono"). El nombre está en `nav.brandName`; la imagen lleva `alt=""` porque el nombre ya se lee al lado. `mix-blend-multiply` para que el fondo blanco de la imagen no se note sobre el fondo de la barra.
 - Decisión: cambio provisional, a pedido ("de momento"). El título de la pestaña, la barra de arriba en celular y el login siguen con "Kiara".
 - Verificación: `pnpm lint` 0 avisos y `pnpm build` correcto. No se revisó en navegador.
 

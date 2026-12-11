@@ -8,7 +8,7 @@ Móvil primero, decidido (ADR-06).
 
 ## Patrones
 
-- Marco: barra lateral fija en escritorio; en móvil, panel (`Sheet`) que abre un botón de la barra superior. Componente `Sidebar` de shadcn.
+- Marco: en escritorio, barra lateral que se oculta y se muestra con el botón de menú de la barra superior; en móvil, panel (`Sheet`) que abre ese mismo botón. Componente `Sidebar` de shadcn.
 - Tablas: en móvil, lista de tarjetas planas para reservas (hora, cliente, estado de pago) y desplazamiento horizontal dentro de su contenedor para usuarios. La página nunca se desplaza en horizontal.
 - Formularios: una columna en móvil, campos al ancho completo; dos columnas solo desde `md:` y con campos cortos (hora inicio y hora fin).
 - Acciones: en móvil se apilan y la principal queda visible sin desplazar; en escritorio van en fila.
