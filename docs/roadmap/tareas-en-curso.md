@@ -24,6 +24,14 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 
 - 2026-12-10: "reinicie la pc, levanta local". Luego pidió crear dos superadmin y un admin con contraseñas dadas en el chat (no se copian aquí) y: "dejalos como migraciones".
 
+## §9 Repositorio en GitHub y logo (2026-12-10)
+
+Pedidos, tal como llegaron: "subelo a ese repo, has gitignore los prompts md" (repo `Doarmfando/kiara`), y luego "intenta de nuevo pero antes agrega el logo de atlas en el sidabar EN VEZ DEL NOMBRE KIARA, de momento ok?".
+
+- [x] §9.1 `prompt-*.md` fuera del repo (`.gitignore`); primer commit local.
+- [x] §9.2 Logo de Atlas en la barra lateral en lugar del nombre "Kiara" (por ahora). La barra de arriba en celular y el login siguen diciendo "Kiara".
+- [ ] §9.3 Subir a GitHub: la cuenta con sesión en esta PC no tiene permiso de escritura en el repo.
+
 ## §8 Textos simples (2026-12-10)
 
 Pedidos, tal como llegaron: "xq dice Jornada de 15:00 a 02:00? encontre algo asi jajaja", "aya quitalo", "q es Saldo S/ 0.00 ???", "no deberia decir entonces falta?", "no seamos tan tecnicos porfa", "ok, si falto eso en los prompts maestros lo colocas".

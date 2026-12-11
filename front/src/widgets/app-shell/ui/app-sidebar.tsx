@@ -1,4 +1,4 @@
-// Barra lateral: nombre de la app, menu segun el rol y usuario con "Salir" (SPEC-11).
+// Barra lateral: logo, menu segun el rol y usuario con "Salir" (SPEC-11).
 import { Link, useLocation } from 'react-router'
 import type { SessionUser } from '@/entities/session'
 import { LogoutButton } from '@/features/auth'
@@ -30,7 +30,11 @@ export function AppSidebar({ user }: Props) {
   return (
     <Sidebar>
       <SidebarHeader className="px-4 py-4">
-        <span className="text-lg font-semibold">{t.nav.appName}</span>
+        <img
+          src="/logo-atlas.webp"
+          alt={t.nav.logoAlt}
+          className="h-12 w-auto self-start mix-blend-multiply"
+        />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

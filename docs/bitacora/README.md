@@ -2,6 +2,13 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-10 (America/Lima) Logo de Atlas en la barra lateral
+
+- Tarea: §9.2.
+- Hecho: `front/public/logo-atlas.webp` (copiado del proyecto de la landing de Atlas) se muestra en la cabecera de la barra lateral en lugar del texto "Kiara". Texto alternativo en `nav.logoAlt`. `mix-blend-multiply` para que el fondo blanco de la imagen no se note sobre el fondo de la barra.
+- Decisión: cambio provisional, a pedido ("de momento"). El título de la pestaña, la barra de arriba en celular y el login siguen con "Kiara".
+- Verificación: `pnpm lint` 0 avisos y `pnpm build` correcto. No se revisó en navegador.
+
 ## 2026-12-10 (America/Lima) Textos más simples
 
 - Tarea: §8.
