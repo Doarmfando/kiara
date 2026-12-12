@@ -8,5 +8,6 @@ export const system = {
   connectionTitle: 'Sin conexión',
   forbiddenTitle: 'Sin acceso',
   forbiddenText: 'Tu usuario no tiene permiso para ver esta sección.',
+  close: 'Cerrar',
   loading: 'Cargando',
 }

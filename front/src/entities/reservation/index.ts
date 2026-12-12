@@ -18,3 +18,5 @@ export {
   useReservations,
 } from './api/queries'
 export { PaymentStatusText } from './ui/payment-status-text'
+export { ReservationStatusBadge } from './ui/reservation-status-badge'
+export { PaymentMethodBadge } from './ui/payment-method-badge'

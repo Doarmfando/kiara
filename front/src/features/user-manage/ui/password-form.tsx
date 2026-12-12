@@ -31,18 +31,18 @@ export function PasswordForm({ userId }: { userId: number }) {
   )
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-4">
-      <h2 className="text-lg font-semibold">{t.user.changePassword}</h2>
+    <form onSubmit={submit} noValidate className="field-section flex flex-col gap-4">
+      <h2 className="text-base font-semibold">{t.user.changePassword}</h2>
       <FormField id="new-password" label={t.user.newPassword} error={error} hint={t.user.passwordHint}>
         <Input
           {...fieldA11y('new-password', error, t.user.passwordHint)}
           type="password"
           autoComplete="new-password"
-          className="h-11 md:h-9"
+          className="h-11"
           {...form.register('password')}
         />
       </FormField>
-      <Button type="submit" variant="outline" className="h-11 md:h-9 md:self-start" disabled={setPassword.isPending}>
+      <Button type="submit" variant="outline" className="h-11 md:self-start" disabled={setPassword.isPending}>
         {setPassword.isPending ? t.user.saving : t.user.changePassword}
       </Button>
     </form>

@@ -1,4 +1,5 @@
 // Cliente de la reserva: buscar por nombre o telefono, o registrar uno nuevo (SPEC-14 paso 4).
+import { Plus, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { useCustomerSearch } from '@/entities/customer'
@@ -6,6 +7,7 @@ import { t } from '@/shared/i18n'
 import { Button } from '@/shared/ui/button'
 import { FormField, fieldA11y } from '@/shared/ui/form-field'
 import { Input } from '@/shared/ui/input'
+import { SearchInput } from '@/shared/ui/search-input'
 import type { FormValues } from '../model/form'
 
 type Props = { form: UseFormReturn<FormValues> }
@@ -46,7 +48,7 @@ export function CustomerField({ form }: Props) {
             <Input
               {...fieldA11y('new-name', errors.newName?.message)}
               autoComplete="off"
-              className="h-11 md:h-9"
+              className="h-11"
               {...form.register('newName')}
             />
           </FormField>
@@ -55,7 +57,7 @@ export function CustomerField({ form }: Props) {
               {...fieldA11y('new-phone', errors.newPhone?.message)}
               inputMode="numeric"
               autoComplete="off"
-              className="h-11 md:h-9"
+              className="h-11"
               {...form.register('newPhone')}
             />
           </FormField>
@@ -70,9 +72,8 @@ export function CustomerField({ form }: Props) {
   if (customerId !== null) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{t.customer.label}</span>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2">
-          <span className="min-w-0 break-words">{label}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-primary-subtle px-3 py-2.5">
+          <span className="flex min-w-0 items-start gap-2 text-sm font-medium break-words"><UserRound className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{label}</span>
           <Button type="button" variant="outline" className="h-11 md:h-8" onClick={() => choose(null, '')}>
             {t.customer.change}
           </Button>
@@ -84,13 +85,11 @@ export function CustomerField({ form }: Props) {
   const results = search.data?.items ?? []
   return (
     <div className="flex flex-col gap-2">
-      <FormField id="customer-search" label={t.customer.label} error={errors.customerId?.message}>
-        <Input
+      <FormField id="customer-search" label={t.customer.search} error={errors.customerId?.message}>
+        <SearchInput
           {...fieldA11y('customer-search', errors.customerId?.message)}
-          type="search"
-          placeholder={t.customer.search}
           autoComplete="off"
-          className="h-11 md:h-9"
+          className="h-11"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -100,7 +99,13 @@ export function CustomerField({ form }: Props) {
           {search.isFetching && results.length === 0 && (
             <li className="text-sm text-muted-foreground">{t.customer.searching}</li>
           )}
-          {!search.isFetching && results.length === 0 && (
+          {search.isError && (
+            <li role="alert" className="flex flex-wrap items-center gap-2 rounded-lg bg-pending-surface px-3 py-2 text-sm text-pending-ink">
+              {t.customer.searchError}
+              <Button type="button" variant="outline" className="h-11" onClick={() => void search.refetch()}>{t.system.retry}</Button>
+            </li>
+          )}
+          {!search.isError && !search.isFetching && results.length === 0 && (
             <li className="text-sm text-muted-foreground">{t.customer.noResults}</li>
           )}
           {results.map((customer) => (
@@ -108,17 +113,18 @@ export function CustomerField({ form }: Props) {
               <Button
                 type="button"
                 variant="ghost"
-                className="h-11 w-full justify-start md:h-9"
+                className="min-h-11 w-full justify-start whitespace-normal py-2 text-left not-disabled:hover:bg-primary-subtle"
                 onClick={() => choose(customer.id, `${customer.full_name} · ${customer.phone}`)}
               >
-                <span className="truncate">{`${customer.full_name} · ${customer.phone}`}</span>
+                <span className="min-w-0 break-words font-medium">{customer.full_name}</span>
+                <span className="ml-auto text-xs text-muted-foreground tabular-nums">{customer.phone}</span>
               </Button>
             </li>
           ))}
         </ul>
       )}
-      <Button type="button" variant="link" className="h-11 self-start px-0 md:h-9" onClick={() => switchMode('new')}>
-        {t.customer.newCustomer}
+      <Button type="button" variant="outline" className="h-11 self-start text-primary" onClick={() => switchMode('new')}>
+        <Plus aria-hidden="true" />{t.customer.newCustomer}
       </Button>
     </div>
   )

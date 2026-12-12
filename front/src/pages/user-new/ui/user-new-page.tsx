@@ -1,22 +1,21 @@
-// Nuevo usuario. "Superadmin" solo se ofrece a un superadmin (SPEC-15, DA-14).
+// Alta de usuario con los roles ya permitidos para la cuenta.
+import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '@/entities/session'
 import { UserCreateForm } from '@/features/user-manage'
-import { t } from '@/shared/i18n'
 import { ROUTES } from '@/shared/config/routes'
+import { t } from '@/shared/i18n'
 import { Button } from '@/shared/ui/button'
+import { PageHeader } from '@/shared/ui/page-header'
 
 export function UserNewPage() {
   const navigate = useNavigate()
   const session = useSession()
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t.user.newTitle}</h1>
-        <Button asChild variant="outline" className="h-11 md:h-9">
-          <Link to={ROUTES.users}>{t.user.back}</Link>
-        </Button>
-      </header>
+    <div className="flex flex-col gap-4">
+      <PageHeader title={t.user.newTitle} actions={
+        <Button asChild variant="outline" className="h-11"><Link to={ROUTES.users}><ArrowLeft aria-hidden="true" />{t.user.back}</Link></Button>
+      } />
       <UserCreateForm
         allowSuperadmin={session.data?.role === 'superadmin'}
         onSaved={() => navigate(ROUTES.users, { replace: true })}

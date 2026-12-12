@@ -1,19 +1,11 @@
-// Estado de pago en texto, con un punto que no es la unica senal (A11Y-03).
-import { cn } from '@/shared/lib/utils'
+// Estado financiero independiente del estado operativo.
+import { CircleCheck, CircleDollarSign, Clock3 } from 'lucide-react'
 import { t } from '@/shared/i18n'
+import { StatusBadge } from '@/shared/ui/status-badge'
 import type { PaymentStatus } from '../model/types'
 
-const DOT: Record<PaymentStatus, string> = {
-  pending: 'bg-destructive',
-  partial: 'bg-primary/50',
-  paid: 'bg-primary',
-}
+const icons = { pending: Clock3, partial: CircleDollarSign, paid: CircleCheck }
 
 export function PaymentStatusText({ status }: { status: PaymentStatus }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span aria-hidden="true" className={cn('size-2 rounded-full', DOT[status])} />
-      {t.reservation.paymentStatus[status]}
-    </span>
-  )
+  return <StatusBadge tone={status} icon={icons[status]}>{t.reservation.paymentStatus[status]}</StatusBadge>
 }

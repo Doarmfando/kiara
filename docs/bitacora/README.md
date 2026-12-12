@@ -2,6 +2,12 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-11 (America/Lima) Ejecución local
+
+- Tarea: §10.
+- Hecho: se instaló lo fijado por el proyecto y se preparó una base de desarrollo nueva con PostgreSQL 18 en el puerto 5433, ya que esta copia no tenía la base anterior y el puerto 5432 estaba ocupado. Se aplicaron las migraciones y se levantaron la API y el frontend en 127.0.0.1.
+- Verificación: la base contiene las cuentas iniciales. Respondieron la página de acceso, la API y la conexión del frontend con la API. No se inició sesión.
+
 ## 2026-12-10 (America/Lima) Botón de menú en escritorio
 
 - Tarea: §9.4.

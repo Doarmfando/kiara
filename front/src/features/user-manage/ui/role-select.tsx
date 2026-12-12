@@ -8,7 +8,7 @@ type Props = React.ComponentProps<typeof NativeSelect> & { allowSuperadmin: bool
 export function RoleSelect({ allowSuperadmin, ...props }: Props) {
   const roles: UserRole[] = allowSuperadmin ? ['staff', 'admin', 'superadmin'] : ['staff', 'admin']
   return (
-    <NativeSelect className="w-full [&_select]:h-11 md:[&_select]:h-9" {...props}>
+    <NativeSelect className="w-full [&_select]:h-11" {...props}>
       {roles.map((role) => (
         <NativeSelectOption key={role} value={role}>
           {t.nav.roles[role]}

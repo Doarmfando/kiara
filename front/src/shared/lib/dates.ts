@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Fechas y horas del negocio, siempre en America/Lima (FE-09, B-09, B-16).
 // Las fechas viajan como texto AAAA-MM-DD y nunca se pasan a `new Date(texto)`.
 
@@ -88,4 +90,11 @@ export function minutesToTime(minutes: number): string {
 /** Instante (ms) de una fecha y hora de pared en Lima. */
 export function limaEpoch(date: string, time: string): number {
   return Date.parse(`${date}T${time}:00${LIMA_OFFSET}`)
+}
+
+/** Añade el cambio de día usando la fecha efectiva de fin en Lima. */
+export function formatTimeRange(start: string, end: string, date: string, endsAt: string) {
+  const endDate = isoDateFormat.format(new Date(endsAt))
+  const days = (utcNoon(endDate).getTime() - utcNoon(date).getTime()) / 86_400_000
+  return `${start} – ${end}${days > 0 ? ' ' + t.reservation.dayOffset(days) : ''}`
 }

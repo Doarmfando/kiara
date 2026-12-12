@@ -45,16 +45,16 @@ export function UserCreateForm({ allowSuperadmin, onSaved }: Props) {
   )
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-4">
+    <form onSubmit={submit} noValidate className="field-section flex max-w-xl flex-col gap-4">
       <FormField id="full-name" label={t.user.fullName} error={errors.full_name?.message}>
-        <Input {...fieldA11y('full-name', errors.full_name?.message)} className="h-11 md:h-9" {...form.register('full_name')} />
+        <Input {...fieldA11y('full-name', errors.full_name?.message)} className="h-11" {...form.register('full_name')} />
       </FormField>
       <FormField id="username" label={t.user.username} error={errors.username?.message} hint={t.user.usernameHint}>
         <Input
           {...fieldA11y('username', errors.username?.message, t.user.usernameHint)}
           autoCapitalize="none"
           autoComplete="off"
-          className="h-11 md:h-9"
+          className="h-11"
           {...form.register('username')}
         />
       </FormField>
@@ -66,11 +66,11 @@ export function UserCreateForm({ allowSuperadmin, onSaved }: Props) {
           {...fieldA11y('password', errors.password?.message, t.user.passwordHint)}
           type="password"
           autoComplete="new-password"
-          className="h-11 md:h-9"
+          className="h-11"
           {...form.register('password')}
         />
       </FormField>
-      <Button type="submit" className="h-11 md:h-9 md:self-start" disabled={create.isPending}>
+      <Button type="submit" className="h-11 md:self-start" disabled={create.isPending}>
         {create.isPending ? t.user.saving : t.user.save}
       </Button>
     </form>

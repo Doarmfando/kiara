@@ -1,5 +1,6 @@
 // Dialogo de confirmacion que exige un motivo (anular reserva o pago). El foco vuelve al boton.
-import { useState, type ReactNode } from 'react'
+import { Ban } from 'lucide-react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { t } from '@/shared/i18n'
 import { Button } from './button'
 import {
@@ -17,13 +18,16 @@ import { Textarea } from './textarea'
 type Props = {
   trigger: ReactNode
   title: string
+  target?: string
   text: string
   confirm: string
   pending: boolean
   onConfirm: (reason: string, close: () => void) => void
 }
 
-export function ReasonDialog({ trigger, title, text, confirm, pending, onConfirm }: Props) {
+export function ReasonDialog({ trigger, title, text, target, confirm, pending, onConfirm }: Props) {
+  const fieldId = useId()
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string>()
@@ -42,20 +46,28 @@ export function ReasonDialog({ trigger, title, text, confirm, pending, onConfirm
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        if (pending && !next) return
         setOpen(next)
         setError(undefined)
+        if (!next) setReason('')
       }}
     >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent>
+      <DialogTrigger asChild ref={triggerRef}>{trigger}</DialogTrigger>
+      <DialogContent onCloseAutoFocus={(event) => {
+        if (triggerRef.current?.isConnected) return
+        event.preventDefault()
+        document.getElementById('main-content')?.focus()
+      }}>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
+            <span className="mb-1 grid size-10 place-items-center rounded-lg bg-pending-surface text-pending-ink"><Ban aria-hidden="true" className="size-5" /></span>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{text}</DialogDescription>
           </DialogHeader>
-          <FormField id="reason" label={t.reservation.cancelReasonLabel} error={error}>
+          {target && <p className="rounded-lg bg-muted px-3 py-2 text-sm font-medium break-words">{target}</p>}
+          <FormField id={fieldId} label={t.reservation.cancelReasonLabel} error={error}>
             <Textarea
-              {...fieldA11y('reason', error)}
+              {...fieldA11y(fieldId, error)}
               rows={3}
               maxLength={200}
               value={reason}
@@ -63,10 +75,13 @@ export function ReasonDialog({ trigger, title, text, confirm, pending, onConfirm
             />
           </FormField>
           <DialogFooter>
-            <Button type="button" variant="outline" className="h-11 md:h-9" onClick={() => setOpen(false)}>
-              {t.reservation.close}
+            <Button type="button" variant="outline" className="h-11" disabled={pending} onClick={() => {
+              setOpen(false)
+              setReason('')
+            }}>
+              {t.reservation.back}
             </Button>
-            <Button type="submit" variant="destructive" className="h-11 md:h-9" disabled={pending}>
+            <Button type="submit" variant="danger" className="h-11" disabled={pending}>
               {confirm}
             </Button>
           </DialogFooter>

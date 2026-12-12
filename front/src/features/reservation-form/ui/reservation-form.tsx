@@ -1,5 +1,6 @@
 // Formulario de reserva para crear o editar: horario libre, cliente, monto sugerido, adelanto y
 // notas (SPEC-14). El monto se recalcula con la tarifa hasta que la usuaria lo edita a mano.
+import { UserRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -14,6 +15,7 @@ import { schema, startOf, type FormValues } from '../model/form'
 import { anyTimeOptions, endOptions, journeyStartOptions, OTHER, type StartOption } from '../model/time-options'
 import { CustomerField } from './customer-field'
 import { ExtraFields } from './extra-fields'
+import { ReservationSummary } from './reservation-summary'
 import { TimeFields } from './time-fields'
 
 type Props = {
@@ -133,41 +135,51 @@ export function ReservationForm({ initial, defaultDate, defaultStart, onSaved }:
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-6">
-      <TimeFields
-        form={form}
-        loading={availability.isPending}
-        journey={journey}
-        anyTime={anyTime}
-        ends={ends}
-        onDate={(date) => {
-          form.setValue('date', date, { shouldValidate: true })
-          form.setValue('start', '')
-          form.setValue('otherTime', '')
-          setDuration(0)
-        }}
-        onStart={(value) => {
-          form.setValue('start', value, { shouldValidate: true })
-          form.setValue('otherTime', '')
-          pickStart(journey.find((o) => o.value === value))
-        }}
-        onOtherTime={(time) => {
-          form.setValue('otherTime', time, { shouldValidate: true })
-          pickStart(anyTime.find((o) => o.value === time))
-        }}
-        onDuration={(minutes) => setDuration(minutes)}
-      />
-      <CustomerField form={form} />
-      <ExtraFields
-        form={form}
-        isNew={!initial}
-        suggested={duration > 0 ? suggestedPrice(rate, duration) : null}
-        priceEdited={priceEdited}
-        onPriceEdited={setPriceEdited}
-      />
-      <Button type="submit" className="h-11 w-full md:w-auto md:self-start" disabled={save.isPending}>
-        {save.isPending ? t.reservation.saving : initial ? t.reservation.saveChanges : t.reservation.save}
-      </Button>
+    <form onSubmit={submit} noValidate className="grid max-w-[70rem] min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] @4xl:grid-rows-[auto_1fr] @4xl:gap-4">
+      <div className="grid min-w-0 gap-4 @4xl:row-span-2">
+        <TimeFields
+          form={form}
+          loading={availability.isFetching && !data}
+          failed={availability.isError}
+          onRetry={() => void availability.refetch()}
+          journey={journey}
+          anyTime={anyTime}
+          ends={ends}
+          onDate={(date) => {
+            form.setValue('date', date, { shouldValidate: true })
+            form.setValue('start', '')
+            form.setValue('otherTime', '')
+            setDuration(0)
+          }}
+          onStart={(value) => {
+            form.setValue('start', value, { shouldValidate: true })
+            form.setValue('otherTime', '')
+            pickStart(journey.find((o) => o.value === value))
+          }}
+          onOtherTime={(time) => {
+            form.setValue('otherTime', time, { shouldValidate: true })
+            pickStart(anyTime.find((o) => o.value === time))
+          }}
+          onDuration={(minutes) => setDuration(minutes)}
+        />
+        <section className="field-section space-y-4">
+          <h2 className="flex items-center gap-2 text-base font-semibold"><UserRound className="size-4 text-primary" aria-hidden="true" />{t.customer.label}</h2>
+          <CustomerField form={form} />
+        </section>
+        <ExtraFields
+          form={form}
+          isNew={!initial}
+          suggested={duration > 0 ? suggestedPrice(rate, duration) : null}
+          priceEdited={priceEdited}
+          onPriceEdited={setPriceEdited}
+        />
+      </div>
+      <ReservationSummary control={form.control} start={current} end={ends.find((option) => option.minutes === duration)?.label} paid={initial?.paid_amount} />
+      <div className="surface sticky bottom-0 z-10 flex justify-end p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3 @4xl:static @4xl:col-start-2 @4xl:row-start-2">
+        <Button type="submit" className="h-11 w-full px-5 sm:w-auto" disabled={save.isPending}>
+          {save.isPending ? t.reservation.saving : initial ? t.reservation.saveChanges : t.reservation.save}
+        </Button>
+      </div>
     </form>
   )
 }

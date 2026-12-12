@@ -24,6 +24,12 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 
 - 2026-12-10: "reinicie la pc, levanta local". Luego pidió crear dos superadmin y un admin con contraseñas dadas en el chat (no se copian aquí) y: "dejalos como migraciones".
 
+- 2026-12-11: "quiero que ejecutes este repositorio local".
+
+## §10 Ejecución local (2026-12-11)
+
+- [x] PostgreSQL, la API y el frontend quedaron en ejecución. Se comprobó la conexión a la base y la respuesta de la aplicación por HTTP.
+
 ## §9 Repositorio en GitHub y logo (2026-12-10)
 
 Pedidos, tal como llegaron: "subelo a ese repo, has gitignore los prompts md" (repo `Doarmfando/kiara`), y luego "intenta de nuevo pero antes agrega el logo de atlas en el sidabar EN VEZ DEL NOMBRE KIARA, de momento ok?".

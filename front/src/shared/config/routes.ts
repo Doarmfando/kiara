@@ -23,3 +23,11 @@ export const paths = {
   },
   userEdit: (id: number) => `/users/${id}/edit`,
 }
+
+/** Vuelve a Inicio o al listado con el contexto de navegación original. */
+export function reservationOrigin(state: unknown) {
+  const target = typeof state === 'object' && state && 'returnTo' in state ? state.returnTo : undefined
+  return typeof target === 'string' && (target === ROUTES.home || target === ROUTES.reservations || target.startsWith(ROUTES.reservations + '?'))
+    ? target
+    : ROUTES.reservations
+}

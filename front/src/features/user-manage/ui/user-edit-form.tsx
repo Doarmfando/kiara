@@ -38,10 +38,12 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
   )
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-4">
+    <form onSubmit={submit} noValidate className="field-section flex flex-col gap-4">
+      <h2 className="text-base font-semibold">{t.user.profile}</h2>
       <FormField id="full-name" label={t.user.fullName} error={error}>
-        <Input {...fieldA11y('full-name', error)} className="h-11 md:h-9" {...form.register('full_name')} />
+        <Input {...fieldA11y('full-name', error)} className="h-11" {...form.register('full_name')} />
       </FormField>
+      <h2 className="border-t pt-4 text-base font-semibold">{t.user.access}</h2>
       {isSelf ? (
         <p className="text-sm text-muted-foreground">{t.user.selfNotice}</p>
       ) : (
@@ -49,7 +51,7 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
           <FormField id="role" label={t.user.role}>
             <RoleSelect id="role" allowSuperadmin={allowSuperadmin} {...form.register('role')} />
           </FormField>
-          <div className="flex min-h-11 items-center gap-3 md:min-h-9">
+          <div className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-2">
             <Controller
               control={form.control}
               name="is_active"
@@ -57,11 +59,11 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
                 <Switch id="is-active" checked={field.value} onCheckedChange={field.onChange} />
               )}
             />
-            <Label htmlFor="is-active">{t.user.isActive}</Label>
+            <Label className="min-h-10 cursor-pointer" htmlFor="is-active">{t.user.isActive}</Label>
           </div>
         </>
       )}
-      <Button type="submit" className="h-11 md:h-9 md:self-start" disabled={update.isPending}>
+      <Button type="submit" className="h-11 md:self-start" disabled={update.isPending}>
         {update.isPending ? t.user.saving : t.user.save}
       </Button>
     </form>

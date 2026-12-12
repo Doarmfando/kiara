@@ -1,18 +1,22 @@
 // Fecha, hora de inicio (solo bloques libres u "Otra hora") y hora de fin (SPEC-14 pasos 1 a 3).
+import { CalendarDays } from 'lucide-react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { t } from '@/shared/i18n'
 import { FormField, fieldA11y } from '@/shared/ui/form-field'
+import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import type { FormValues } from '../model/form'
 import { OTHER, type EndOption, type StartOption } from '../model/time-options'
 
-const SELECT = 'w-full [&_select]:h-11 md:[&_select]:h-9'
+const SELECT = 'w-full [&_select]:h-11 [&_select]:tabular-nums'
 
 type Props = {
   form: UseFormReturn<FormValues>
   loading: boolean
+  failed: boolean
+  onRetry: () => void
   journey: StartOption[]
   anyTime: StartOption[]
   ends: EndOption[]
@@ -31,12 +35,13 @@ export function TimeFields(props: Props) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <section className="field-section flex flex-col gap-4">
+      <h2 className="flex items-center gap-2 text-base font-semibold"><CalendarDays className="size-4 text-primary" aria-hidden="true" />{t.reservation.schedule}</h2>
       <FormField id="date" label={t.reservation.date} error={errors.date?.message}>
         <Input
           {...fieldA11y('date', errors.date?.message)}
           type="date"
-          className="h-11 md:h-9"
+          className="h-11"
           value={date}
           onChange={(event) => props.onDate(event.target.value)}
         />
@@ -44,20 +49,25 @@ export function TimeFields(props: Props) {
 
       {loading ? (
         <Skeleton className="h-11 w-full" />
+      ) : props.failed ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pending-surface px-3 py-2 text-sm text-pending-ink">
+          {t.reservation.availabilityError}
+          <Button type="button" variant="outline" className="h-11" onClick={props.onRetry}>{t.system.retry}</Button>
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-4">
             <FormField
               id="start"
               label={t.reservation.startTime}
               error={errors.start?.message}
-              hint={journey.length === 0 ? t.reservation.noFreeSlots : undefined}
+              hint={date && journey.length === 0 ? t.reservation.noFreeSlots : undefined}
             >
               <NativeSelect
                 {...fieldA11y(
                   'start',
                   errors.start?.message,
-                  journey.length === 0 ? t.reservation.noFreeSlots : undefined,
+                  date && journey.length === 0 ? t.reservation.noFreeSlots : undefined,
                 )}
                 className={SELECT}
                 value={start}
@@ -91,9 +101,9 @@ export function TimeFields(props: Props) {
             )}
           </div>
 
-          <FormField id="end" label={t.reservation.endTime} error={errors.duration?.message}>
+          <FormField id="end" label={t.reservation.endTime} error={errors.duration?.message} hint={ends.length ? undefined : t.reservation.timeUnavailable}>
             <NativeSelect
-              {...fieldA11y('end', errors.duration?.message)}
+              {...fieldA11y('end', errors.duration?.message, ends.length ? undefined : t.reservation.timeUnavailable)}
               className={SELECT}
               disabled={ends.length === 0}
               value={String(duration || '')}
@@ -109,6 +119,6 @@ export function TimeFields(props: Props) {
           </FormField>
         </div>
       )}
-    </div>
+    </section>
   )
 }

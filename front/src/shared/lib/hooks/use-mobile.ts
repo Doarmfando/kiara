@@ -1,19 +1,18 @@
-import * as React from "react"
+// El menú se superpone cuando el espacio no permite mantener la barra fija.
+import { useEffect, useState } from 'react'
 
-const MOBILE_BREAKPOINT = 768
+const sidebarMedia = '(width < 1024px)'
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia(sidebarMedia).matches)
 
-  React.useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    }
-    mql.addEventListener("change", onChange)
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
-    return () => mql.removeEventListener("change", onChange)
+  useEffect(() => {
+    const query = window.matchMedia(sidebarMedia)
+    const update = () => setIsMobile(query.matches)
+    query.addEventListener('change', update)
+    update()
+    return () => query.removeEventListener('change', update)
   }, [])
 
-  return !!isMobile
+  return isMobile
 }

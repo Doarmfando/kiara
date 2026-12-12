@@ -4,6 +4,9 @@ export const report = {
   description: 'Elige las fechas y las columnas del Excel para el contador.',
   range: 'Rango de fechas',
   all: 'Todo',
+  period: 'Periodo',
+  selected: (count: number) => `${count} ${count === 1 ? 'columna seleccionada' : 'columnas seleccionadas'}`,
+  columnsError: 'No se pudieron consultar las columnas.',
   from: 'Desde',
   to: 'Hasta',
   includeCancelled: '¿Incluir reservas anuladas?',
@@ -14,10 +17,8 @@ export const report = {
   rangeInvalid: '"Desde" no puede ser posterior a "Hasta".',
   rangeRequired: 'Elige las dos fechas.',
   noColumns: 'Marca al menos una columna.',
-  summary: (range: string, columns: number, cancelled: boolean) =>
-    `Se descargarán ${range}, ${columns} ${columns === 1 ? 'columna' : 'columnas'}, ${
-      cancelled ? 'con anuladas' : 'sin anuladas'
-    }.`,
+  summary: (range: string, cancelled: boolean) =>
+    `Se descargarán ${range}, ${cancelled ? 'con anuladas' : 'sin anuladas'}.`,
   summaryRange: (from: string, to: string) => `las reservas del ${from} al ${to}`,
   summaryAll: 'todas las reservas',
   download: 'Descargar',

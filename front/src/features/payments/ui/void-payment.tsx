@@ -6,33 +6,31 @@ import { Button } from '@/shared/ui/button'
 import { ReasonDialog } from '@/shared/ui/reason-dialog'
 import { useVoidPayment } from '../api/mutations'
 
-type Props = { reservationId: number; paymentId: number }
+type Props = { reservationId: number; paymentId: number; target: string }
 
-export function VoidPayment({ reservationId, paymentId }: Props) {
+export function VoidPayment({ reservationId, paymentId, target }: Props) {
   const voidPayment = useVoidPayment(reservationId)
   return (
     <ReasonDialog
       trigger={
-        <Button variant="outline" className="h-11 md:h-8">
+        <Button variant="ghost" className="h-11 text-destructive not-disabled:hover:text-destructive">
           {t.payment.void}
         </Button>
       }
       title={t.payment.voidTitle}
       text={t.payment.voidText}
+      target={target}
       confirm={t.payment.voidConfirm}
       pending={voidPayment.isPending}
-      onConfirm={(reason, close) =>
-        voidPayment.mutate(
-          { paymentId, reason },
-          {
-            onSuccess: () => {
-              close()
-              toast.success(t.payment.voidDone)
-            },
-            onError: (error) => toast.error(errorMessage(error)),
-          },
-        )
-      }
+      onConfirm={async (reason, close) => {
+        try {
+          await voidPayment.mutateAsync({ paymentId, reason })
+          close()
+          toast.success(t.payment.voidDone)
+        } catch (error) {
+          toast.error(errorMessage(error))
+        }
+      }}
     />
   )
 }

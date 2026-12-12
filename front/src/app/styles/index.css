@@ -8,12 +8,35 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+  a[href] {
+    @apply cursor-pointer;
   }
   html {
     @apply font-sans;
+    scroll-padding-block: 4.5rem 5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .surface {
+    @apply min-w-0 rounded-xl border bg-card shadow-panel;
+  }
+  .field-section {
+    @apply min-w-0 rounded-xl border bg-card p-3.5 shadow-panel sm:p-4;
   }
 }

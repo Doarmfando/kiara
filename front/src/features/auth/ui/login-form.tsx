@@ -1,4 +1,6 @@
 // Formulario de inicio de sesion: usuario, contrasena y error bajo el formulario (SPEC-12).
+import { Eye, EyeOff } from 'lucide-react'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -21,6 +23,7 @@ type FormValues = z.infer<typeof schema>
 type Props = { onSuccess?: () => void }
 
 export function LoginForm({ onSuccess }: Props) {
+  const [showPassword, setShowPassword] = useState(false)
   const login = useLogin()
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -64,15 +67,25 @@ export function LoginForm({ onSuccess }: Props) {
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">{t.auth.password}</Label>
-        <Input
+        <div className="relative">
+          <Input
           id="password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete="current-password"
-          className="h-11"
+          className="h-11 pr-12"
           aria-invalid={errors.password ? true : undefined}
           aria-describedby={errors.password ? 'password-error' : undefined}
           {...form.register('password')}
-        />
+          />
+          <Button
+            type="button" variant="ghost" size="icon"
+            className="absolute inset-y-0 right-0 size-11 text-muted-foreground"
+            aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
+            onClick={() => setShowPassword((visible) => !visible)}
+          >
+            {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          </Button>
+        </div>
         {errors.password && (
           <p id="password-error" className="text-sm text-destructive">
             {errors.password.message}

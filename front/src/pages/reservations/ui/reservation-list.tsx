@@ -1,67 +1,75 @@
-// Reservas del listado: tabla en escritorio y filas planas en movil (SPEC-14). Sin sumas (DA-11).
+// Tabla en áreas amplias y lista compacta con el mismo acceso al detalle.
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { PaymentStatusText, type Reservation } from '@/entities/reservation'
+import { PaymentStatusText, ReservationStatusBadge, type Reservation } from '@/entities/reservation'
 import { t } from '@/shared/i18n'
 import { paths } from '@/shared/config/routes'
-import { formatShortDate } from '@/shared/lib/dates'
-import { formatMoney } from '@/shared/lib/money'
+import { formatShortDate, formatTimeRange } from '@/shared/lib/dates'
+import { formatMoney, toCents } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 
 const columns = t.reservation.columns
 
-export function ReservationList({ items }: { items: Reservation[] }) {
+export function ReservationList({ items, returnTo }: { items: Reservation[]; returnTo: string }) {
   return (
-    <>
-      <ul className="flex flex-col divide-y rounded-lg border md:hidden">
+    <div className="surface">
+      <ul className="divide-y @5xl:hidden">
         {items.map((item) => (
           <li key={item.id}>
             <Link
-              to={paths.reservation(item.id)}
-              className="flex min-h-11 flex-col gap-1 px-3 py-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              to={paths.reservation(item.id)} state={{ returnTo }}
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-4 py-3 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-5"
             >
-              <span className="font-medium tabular-nums">
-                {`${formatShortDate(item.date)} · ${item.start_time} - ${item.end_time}`}
+              <span className="min-w-0 text-xs text-muted-foreground tabular-nums">
+                {formatShortDate(item.date)} · {formatTimeRange(item.start_time, item.end_time, item.date, item.ends_at)}
               </span>
-              <span className="truncate">{item.customer.full_name}</span>
-              <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+              <ChevronRight aria-hidden="true" className="row-span-3 size-4 text-muted-foreground" />
+              <span className="min-w-0 break-words text-sm font-semibold">{item.customer.full_name}</span>
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 <PaymentStatusText status={item.payment_status} />
-                {item.status === 'cancelled' && <span>{t.reservation.status.cancelled}</span>}
-              </span>
+                <ReservationStatusBadge status={item.status} finished={item.is_finished} />
+              </div>
+              <div className="col-span-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
+                <span>{columns.price} <strong className="font-semibold text-foreground">{formatMoney(item.price)}</strong></span>
+                {toCents(item.balance) > 0 && <span>{t.reservation.balance} <strong className="font-semibold text-pending-ink">{formatMoney(item.balance)}</strong></span>}
+              </div>
             </Link>
           </li>
         ))}
       </ul>
 
-      <div className="hidden rounded-lg border md:block">
+      <div className="hidden @5xl:block">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted/55">
             <TableRow>
-              <TableHead>{columns.date}</TableHead>
+              <TableHead className="rounded-tl-xl">{columns.date}</TableHead>
               <TableHead>{columns.time}</TableHead>
               <TableHead>{columns.customer}</TableHead>
               <TableHead>{columns.phone}</TableHead>
               <TableHead className="text-right">{columns.price}</TableHead>
+              <TableHead className="text-right">{t.reservation.balance}</TableHead>
               <TableHead>{columns.paymentStatus}</TableHead>
               <TableHead>{columns.status}</TableHead>
-              <TableHead className="sr-only">{columns.actions}</TableHead>
+              <TableHead className="rounded-tr-xl text-right">{columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="tabular-nums">{formatShortDate(item.date)}</TableCell>
-                <TableCell className="tabular-nums">{`${item.start_time} - ${item.end_time}`}</TableCell>
-                <TableCell className="max-w-56 truncate">{item.customer.full_name}</TableCell>
-                <TableCell className="tabular-nums">{item.customer.phone}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatMoney(item.price)}</TableCell>
-                <TableCell>
-                  <PaymentStatusText status={item.payment_status} />
-                </TableCell>
-                <TableCell>{t.reservation.status[item.status]}</TableCell>
+                <TableCell className="text-xs tabular-nums">{formatShortDate(item.date)}</TableCell>
+                <TableCell className="max-w-36 whitespace-normal text-xs font-medium tabular-nums">{formatTimeRange(item.start_time, item.end_time, item.date, item.ends_at)}</TableCell>
+                <TableCell className="max-w-48 truncate font-medium" title={item.customer.full_name}>{item.customer.full_name}</TableCell>
+                <TableCell className="text-xs text-muted-foreground tabular-nums">{item.customer.phone}</TableCell>
+                <TableCell className="text-right font-medium tabular-nums">{formatMoney(item.price)}</TableCell>
+                <TableCell className="text-right text-muted-foreground tabular-nums">{formatMoney(item.balance)}</TableCell>
+                <TableCell><PaymentStatusText status={item.payment_status} /></TableCell>
+                <TableCell><ReservationStatusBadge status={item.status} finished={item.is_finished} /></TableCell>
                 <TableCell className="text-right">
-                  <Button asChild variant="outline" size="sm">
-                    <Link to={paths.reservation(item.id)}>{t.reservation.view}</Link>
+                  <Button asChild variant="ghost" className="h-11 text-primary">
+                    <Link to={paths.reservation(item.id)} state={{ returnTo }} aria-label={t.reservation.viewCustomer(item.customer.full_name)}>
+                      {t.reservation.view}<ChevronRight aria-hidden="true" />
+                    </Link>
                   </Button>
                 </TableCell>
               </TableRow>
@@ -69,6 +77,6 @@ export function ReservationList({ items }: { items: Reservation[] }) {
           </TableBody>
         </Table>
       </div>
-    </>
+    </div>
   )
 }

@@ -1,33 +1,41 @@
-// Pagos de una reserva: fecha, metodo, monto y si fue anulado; "Anular pago" solo para S y A.
-import type { Payment } from '@/entities/reservation'
+// Historial de cobros, con los pagos anulados visibles y su motivo.
+import { Ban } from 'lucide-react'
+import { PaymentMethodBadge, type Payment } from '@/entities/reservation'
 import { VoidPayment } from '@/features/payments'
 import { t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib/dates'
 import { formatMoney } from '@/shared/lib/money'
 import { cn } from '@/shared/lib/utils'
+import { StatusBadge } from '@/shared/ui/status-badge'
 
-type Props = { reservationId: number; payments: Payment[]; canVoid: boolean }
-
-export function PaymentList({ reservationId, payments, canVoid }: Props) {
-  if (payments.length === 0) return <p className="text-muted-foreground">{t.payment.empty}</p>
+export function PaymentList({ reservationId, payments, canVoid }: { reservationId: number; payments: Payment[]; canVoid: boolean }) {
+  if (payments.length === 0) return <p className="px-4 py-6 text-sm text-muted-foreground sm:px-5">{t.payment.empty}</p>
   return (
-    <ul className="flex flex-col divide-y rounded-lg border">
-      {payments.map((payment) => (
-        <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3">
-          <div className={cn('flex flex-col', payment.is_voided && 'text-muted-foreground')}>
-            <span className={cn('font-medium tabular-nums', payment.is_voided && 'line-through')}>
-              {`${formatMoney(payment.amount)} · ${t.payment.methods[payment.method]}`}
-            </span>
-            <span className="text-sm text-muted-foreground">{formatDateTime(payment.paid_at)}</span>
-            {payment.is_voided && (
-              <span className="text-sm">{`${t.payment.voided}: ${payment.void_reason ?? ''}`}</span>
-            )}
-          </div>
-          {canVoid && !payment.is_voided && (
-            <VoidPayment reservationId={reservationId} paymentId={payment.id} />
-          )}
-        </li>
-      ))}
+    <ul className="divide-y">
+      {payments.map((payment) => {
+        const amount = formatMoney(payment.amount)
+        return (
+          <li key={payment.id} className="grid min-w-0 gap-2 px-4 py-3.5 sm:px-5">
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={cn('break-words text-sm font-semibold tabular-nums', payment.is_voided && 'text-muted-foreground line-through')}>{amount}</span>
+                  <PaymentMethodBadge method={payment.method} />
+                  {payment.is_voided && <StatusBadge tone="cancelled" icon={Ban}>{t.payment.voided}</StatusBadge>}
+                </div>
+                <p className="text-xs text-muted-foreground tabular-nums">{formatDateTime(payment.paid_at)}</p>
+              </div>
+              {canVoid && !payment.is_voided && (
+                <VoidPayment
+                  reservationId={reservationId} paymentId={payment.id}
+                  target={t.payment.voidTarget(amount, t.payment.methods[payment.method] ?? '')}
+                />
+              )}
+            </div>
+            {payment.is_voided && payment.void_reason && <p className="break-words text-xs text-muted-foreground">{payment.void_reason}</p>}
+          </li>
+        )
+      })}
     </ul>
   )
 }

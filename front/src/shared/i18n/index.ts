@@ -7,6 +7,7 @@ import { nav } from './es/nav'
 import { payment } from './es/payment'
 import { report } from './es/report'
 import { reservation } from './es/reservation'
+import { shareReservation } from './es/share-reservation'
 import { system } from './es/system'
 import { user } from './es/user'
 
@@ -20,6 +21,7 @@ export const t = {
   payment,
   report,
   reservation,
+  shareReservation,
   system,
   user,
 }

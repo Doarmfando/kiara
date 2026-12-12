@@ -7,6 +7,8 @@ export const customer = {
   existingCustomer: 'Buscar cliente registrado',
   change: 'Cambiar',
   fullName: 'Nombre',
+  contact: 'Teléfono',
+  searchError: 'No se pudo buscar clientes.',
   phone: 'Teléfono (9 dígitos)',
   nameRequired: 'Escribe el nombre (al menos 2 letras).',
   phoneInvalid: 'El teléfono debe tener 9 dígitos.',
