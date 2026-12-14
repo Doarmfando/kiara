@@ -10,3 +10,4 @@
 - TM-05 Recolorear (P-05): se cambia solo `brand-*` y, si hace falta, qué tono usa cada papel. Se comprueba el contraste AA (4,5:1 texto normal; 3:1 texto grande y bordes de controles) en claro y oscuro. Ningún componente cambia.
 - TM-06 Modo oscuro: clase `.dark` en `<html>` con `@custom-variant dark (&:is(.dark *));` (existente). Sin botón por ahora (DA-10); cuando exista, sin preferencia guardada se usa la del sistema.
 - TM-07 Radio (`--radius`) y fuente (`--font-sans`, Geist Variable de `@fontsource-variable/geist`) también son tokens. Existente.
+- TM-08 Estados y avisos (2026-12-13, PEN-19): cada estado tiene solo su color de letra (`--paid-ink`, `--partial-ink`, `--pending-ink`, `--reserved-ink`, `--finished-ink`, `--cancelled-ink`, `--yape-ink`, `--cash-ink`) y los avisos usan `--warning`. Se retiraron los fondos `*-surface`. `--ticket-cancelled` es el fondo del sello de anulada en la imagen para compartir.

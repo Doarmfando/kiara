@@ -20,9 +20,9 @@ export function ReservationEditPage() {
 
   const data = reservation.data
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <PageHeader title={t.reservation.editTitle} actions={
-        <Button asChild variant="outline" className="h-11 text-muted-foreground">
+        <Button asChild variant="outline" className="h-11 md:h-8 text-muted-foreground">
           <Link to={paths.reservation(id)} state={{ returnTo }}><ArrowLeft aria-hidden="true" />{t.reservation.back}</Link>
         </Button>
       } />

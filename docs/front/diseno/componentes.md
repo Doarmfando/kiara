@@ -8,7 +8,7 @@
 
 ## Propios (existente)
 
-- `widgets/app-shell`: `AppShell` (marco con `SidebarProvider`, barra superior con el botón de menú en celular y escritorio) y `AppSidebar` (menú por rol, usuario y "Salir").
+- `widgets/app-shell`: `AppShell` (marco con `SidebarProvider`, barra superior con el botón de menú en celular y escritorio, contenido y pie con "Powered by ATLAS") y `AppSidebar` (logo, menú por rol, usuario y "Salir"; sin avatar).
 - `features/auth`: `LoginForm`, `LogoutButton`.
 - `app/router/system-screens.tsx`: `LoadingScreen`, `ErrorScreen`; `pages/not-found`.
 

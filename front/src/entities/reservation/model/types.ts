@@ -67,15 +67,16 @@ export type Availability = {
   slot_minutes: number
   default_duration_minutes: number
   hourly_rate: string
-  day_view_start: string
-  day_view_end: string
   slots: Slot[]
+  /** Reservas que tocan el dia y las de las 24 h siguientes, para revisar cruces pasada la medianoche. */
   reservations: DayReservation[]
 }
 
 export type ReservationFilters = {
   date_from?: string
   date_to?: string
+  /** Solo S y A: todas las fechas. Para el trabajador la API siempre usa hoy (BE-29). */
+  all_dates?: boolean
   status?: 'active' | 'cancelled' | 'all'
   payment_status?: PaymentStatus
   q?: string

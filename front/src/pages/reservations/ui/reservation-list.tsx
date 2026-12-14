@@ -19,7 +19,7 @@ export function ReservationList({ items, returnTo }: { items: Reservation[]; ret
           <li key={item.id}>
             <Link
               to={paths.reservation(item.id)} state={{ returnTo }}
-              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-4 py-3 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-5"
+              className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-4 py-3 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
               <span className="min-w-0 text-xs text-muted-foreground tabular-nums">
                 {formatShortDate(item.date)} · {formatTimeRange(item.start_time, item.end_time, item.date, item.ends_at)}
@@ -40,33 +40,35 @@ export function ReservationList({ items, returnTo }: { items: Reservation[]; ret
       </ul>
 
       <div className="hidden @5xl:block">
-        <Table>
+        {/* table-fixed: las columnas se reparten el ancho por igual; solo "Acciones" tiene ancho propio.
+            Títulos y datos van centrados para que cada título quede sobre su columna. */}
+        <Table className="table-fixed">
           <TableHeader className="bg-muted/55">
             <TableRow>
               <TableHead className="rounded-tl-xl">{columns.date}</TableHead>
               <TableHead>{columns.time}</TableHead>
               <TableHead>{columns.customer}</TableHead>
               <TableHead>{columns.phone}</TableHead>
-              <TableHead className="text-right">{columns.price}</TableHead>
-              <TableHead className="text-right">{t.reservation.balance}</TableHead>
+              <TableHead>{columns.price}</TableHead>
+              <TableHead>{t.reservation.balance}</TableHead>
               <TableHead>{columns.paymentStatus}</TableHead>
               <TableHead>{columns.status}</TableHead>
-              <TableHead className="rounded-tr-xl text-right">{columns.actions}</TableHead>
+              <TableHead className="w-24 rounded-tr-xl">{columns.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="text-xs tabular-nums">{formatShortDate(item.date)}</TableCell>
-                <TableCell className="max-w-36 whitespace-normal text-xs font-medium tabular-nums">{formatTimeRange(item.start_time, item.end_time, item.date, item.ends_at)}</TableCell>
-                <TableCell className="max-w-48 truncate font-medium" title={item.customer.full_name}>{item.customer.full_name}</TableCell>
-                <TableCell className="text-xs text-muted-foreground tabular-nums">{item.customer.phone}</TableCell>
-                <TableCell className="text-right font-medium tabular-nums">{formatMoney(item.price)}</TableCell>
-                <TableCell className="text-right text-muted-foreground tabular-nums">{formatMoney(item.balance)}</TableCell>
+                <TableCell className="tabular-nums">{formatShortDate(item.date)}</TableCell>
+                <TableCell className="whitespace-normal font-medium tabular-nums">{formatTimeRange(item.start_time, item.end_time, item.date, item.ends_at)}</TableCell>
+                <TableCell className="truncate font-medium" title={item.customer.full_name}>{item.customer.full_name}</TableCell>
+                <TableCell className="text-muted-foreground tabular-nums">{item.customer.phone}</TableCell>
+                <TableCell className="font-medium tabular-nums">{formatMoney(item.price)}</TableCell>
+                <TableCell className="text-muted-foreground tabular-nums">{formatMoney(item.balance)}</TableCell>
                 <TableCell><PaymentStatusText status={item.payment_status} /></TableCell>
                 <TableCell><ReservationStatusBadge status={item.status} finished={item.is_finished} /></TableCell>
-                <TableCell className="text-right">
-                  <Button asChild variant="ghost" className="h-11 text-primary">
+                <TableCell>
+                  <Button asChild variant="ghost" className="h-11 md:h-8 text-primary">
                     <Link to={paths.reservation(item.id)} state={{ returnTo }} aria-label={t.reservation.viewCustomer(item.customer.full_name)}>
                       {t.reservation.view}<ChevronRight aria-hidden="true" />
                     </Link>

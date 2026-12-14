@@ -1,7 +1,8 @@
 # SPEC-04 Reservas y disponibilidad
 
 Estado: implementada el 2026-12-10 en la API, verificada con `api/tests/` (sin navegador). Detalles fijados en `api.md`.
-Relacionadas: RQ-04, RQ-06, RQ-07, RQ-08, RQ-09, RQ-11, PEN-10, ADR-08, ADR-09, ADR-14, ADR-16, DA-02, DA-03, DA-07, DA-12, DA-19.
+Relacionadas: RQ-04, RQ-06, RQ-07, RQ-08, RQ-09, RQ-11, PEN-10, PEN-19, ADR-08, ADR-09, ADR-14, ADR-18, BE-29, DA-02, DA-03, DA-07, DA-12, DA-19.
+Cambiada el 2026-12-13: día completo en la disponibilidad (sin jornada) y listado del trabajador limitado a hoy.
 
 ## Objetivo
 
@@ -17,12 +18,13 @@ Cualquier usuario con sesión registra, consulta, reprograma y anula reservas si
 - Crear acepta `initial_payment {amount, method}` opcional; se registra en la misma transacción (SPEC-05).
 - Anular exige `reason` (3 a 200 caracteres). Permisos BE-26 (DA-07). Al anular, el horario queda libre.
 - `is_finished` = `ends_at` ya pasó y la reserva está activa.
-- Disponibilidad de una fecha D y cancha: bloques de `slot_minutes` de la jornada de D, de `day_view_start` (15:00) de D a `day_view_end` (02:00) de D+1 (ADR-16). Cada bloque lleva su fecha de calendario (los de pasada la medianoche son de D+1) y está libre u ocupado. Además se listan todas las reservas activas que tocan el día de calendario D aunque estén fuera de la jornada (por ejemplo, una en la mañana). Un bloque ocupado incluye el id de la reserva, el nombre del cliente y el estado de pago. Los bloques que ya pasaron hoy se marcan `is_past`. Para cada bloque libre se da `max_free_minutes`: cuántos minutos seguidos quedan libres desde ahí (hasta la siguiente reserva), para que el formulario no ofrezca una hora de fin que choque.
+- Disponibilidad de una fecha D y cancha: los 48 bloques de `slot_minutes` del día completo, de 00:00 a 00:00 de D+1 (ADR-18). Cada bloque está libre u ocupado; uno ocupado incluye el id de la reserva, el nombre del cliente y el estado de pago. Los bloques que ya pasaron se marcan `is_past`. Para cada bloque libre se da `max_free_minutes`: cuántos minutos seguidos quedan libres desde ahí (hasta la siguiente reserva, mirando también el día siguiente). `reservations` lista las reservas activas que tocan el día D o las 24 horas siguientes, para que el formulario avise de un cruce aunque la reserva pase de medianoche.
+- Listado: el trabajador siempre recibe las reservas de hoy, envíe lo que envíe (BE-29). Superadmin y administrador filtran por fechas; sin fechas, desde hoy; con `all_dates=true`, todas las fechas.
 
 ## Contrato
 
-- `GET /api/availability?date=AAAA-MM-DD&court_id`: `{date, court_id, slot_minutes, default_duration_minutes, hourly_rate, day_view_start, day_view_end, slots: [{date, start_time, end_time, is_free, is_past, max_free_minutes, reservation?: {id, customer_name, payment_status}}], reservations: [{id, start_time, end_time, starts_at, ends_at}]}`. Error 400 `VALIDATION_ERROR`. S, A, T.
-- `GET /api/reservations?date_from&date_to&status&payment_status&q&court_id&page&page_size`: lista paginada (esquema en `api.md`, sin `payments`), orden por `starts_at` ascendente. Sin fechas: desde hoy. Por defecto solo activas. Error 400 `INVALID_DATE_RANGE` si `date_from > date_to`. S, A, T.
+- `GET /api/availability?date=AAAA-MM-DD&court_id`: `{date, court_id, slot_minutes, default_duration_minutes, hourly_rate, slots: [{date, start_time, end_time, is_free, is_past, max_free_minutes, reservation?: {id, customer_name, payment_status}}], reservations: [{id, customer_name, payment_status, start_time, end_time, starts_at, ends_at}]}`. Error 400 `VALIDATION_ERROR`. S, A, T.
+- `GET /api/reservations?date_from&date_to&all_dates&status&payment_status&q&court_id&page&page_size`: lista paginada (esquema en `api.md`, sin `payments`), orden por `starts_at` ascendente. Sin fechas: desde hoy; `all_dates=true`: todas (S, A). Para T siempre hoy (BE-29). Por defecto solo activas. Error 400 `INVALID_DATE_RANGE` si `date_from > date_to`. S, A, T.
 - `POST /api/reservations`: `{court_id, customer_id | new_customer, date, start_time, duration_minutes, price, notes?, initial_payment?}`. 201 con la reserva. Errores 400 `VALIDATION_ERROR`, `INVALID_TIME_RANGE` (inicio o duración fuera de pasos de 30 o menor a 30); 404 cliente o cancha; 409 `SLOT_TAKEN` (con `details.conflicting_reservation_id`), `PHONE_TAKEN`, `PAYMENT_EXCEEDS_BALANCE`. S, A, T.
 - `GET /api/reservations/{id}`: detalle con `payments`. 404. S, A, T.
 - `PATCH /api/reservations/{id}`: `{customer_id?, date?, start_time?, duration_minutes?, price?, notes?}`. 200. Errores como crear más 409 `RESERVATION_NOT_EDITABLE`. S, A, T.
@@ -49,9 +51,12 @@ Cualquier usuario con sesión registra, consulta, reprograma y anula reservas si
 - CA-08 Editar o pagar una reserva anulada devuelve 409 `RESERVATION_NOT_EDITABLE`.
 - CA-09 El trabajador recibe 409 `RESERVATION_HAS_PAYMENTS` al anular una reserva con pagos; el administrador puede.
 - CA-10 Crear con `new_customer` e `initial_payment` crea cliente, reserva y pago en una transacción; si falla el pago, no queda nada.
-- CA-11 Una reserva a las 10:00, fuera de la jornada, se acepta y aparece en `reservations` de la disponibilidad de ese día.
-- CA-13 La disponibilidad del 2026-12-10 incluye el bloque 01:00 con `date: 2026-12-11`, y una reserva del 11 a la 01:00 lo marca ocupado.
+- CA-11 Una reserva a las 10:00 se acepta y marca ocupados los bloques de 10:00 del día.
 - CA-12 Una reserva de 23:00 por 120 minutos bloquea 00:00 a 01:00 del día siguiente.
+- CA-13 La disponibilidad del 2026-12-10 tiene 48 bloques, de 00:00 a 00:00; una reserva del 10 a la 01:00 marca ocupado su bloque.
+- CA-14 Con una reserva del 11 a la 01:00, todos los bloques del 10 están libres, el de 23:30 da `max_free_minutes` 90 y esa reserva aparece en `reservations` del 10.
+- CA-15 El trabajador que pide otras fechas o `all_dates=true` recibe solo las de hoy; el detalle de una reserva de otro día responde 200.
+- CA-16 El administrador con `all_dates=true` recibe reservas de cualquier fecha.
 
 ## Decisiones abiertas
 

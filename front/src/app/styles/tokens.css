@@ -38,22 +38,16 @@
   --sidebar-accent-foreground: var(--primary);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --paid-surface: #DCFCE7;
   --paid-ink: #166534;
-  --partial-surface: #FEF3C7;
   --partial-ink: #92400E;
-  --pending-surface: #FEE2E2;
   --pending-ink: #991B1B;
-  --reserved-surface: #DBEAFE;
   --reserved-ink: #1E40AF;
-  --finished-surface: #F1F5F9;
   --finished-ink: #475569;
-  --cancelled-surface: #E5E7EB;
   --cancelled-ink: #374151;
-  --yape-surface: #F3E8FF;
   --yape-ink: #6B21A8;
-  --cash-surface: #CCFBF1;
   --cash-ink: #115E59;
+  /* Avisos (horario ocupado, error al buscar): letras amarillas sin fondo. */
+  --warning: #A16207;
 
   /* Paleta de exportación fija, para una imagen opaca y legible en cualquier app. */
   --ticket-blue: #144A93;
@@ -65,6 +59,7 @@
   --ticket-ink: #172033;
   --ticket-muted: #526681;
   --ticket-rule: #B7C8DF;
+  --ticket-cancelled: #F1F5F9;
 }
 
 .dark {
@@ -133,22 +128,15 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --color-paid-surface: var(--paid-surface);
   --color-paid-ink: var(--paid-ink);
-  --color-partial-surface: var(--partial-surface);
   --color-partial-ink: var(--partial-ink);
-  --color-pending-surface: var(--pending-surface);
   --color-pending-ink: var(--pending-ink);
-  --color-reserved-surface: var(--reserved-surface);
   --color-reserved-ink: var(--reserved-ink);
-  --color-finished-surface: var(--finished-surface);
   --color-finished-ink: var(--finished-ink);
-  --color-cancelled-surface: var(--cancelled-surface);
   --color-cancelled-ink: var(--cancelled-ink);
-  --color-yape-surface: var(--yape-surface);
   --color-yape-ink: var(--yape-ink);
-  --color-cash-surface: var(--cash-surface);
   --color-cash-ink: var(--cash-ink);
+  --color-warning: var(--warning);
   --radius-sm: calc(var(--radius) * 0.65);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

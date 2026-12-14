@@ -41,11 +41,12 @@ def availability(
 @router.get("/reservations", response_model=Page[ReservationOut])
 def list_reservations(
     db: DbSession,
-    _: CurrentUser,
+    user: CurrentUser,
     now: Now,
     pagination: Pagination,
     date_from: dt.date | None = None,
     date_to: dt.date | None = None,
+    all_dates: bool = False,
     status: Literal["active", "cancelled", "all"] = "active",
     payment_status: PaymentStatus | None = None,
     q: Annotated[str | None, Query(max_length=80)] = None,
@@ -54,12 +55,13 @@ def list_reservations(
     filters = service.ReservationFilters(
         date_from=date_from,
         date_to=date_to,
+        all_dates=all_dates,
         status=status,
         payment_status=payment_status,
         q=q,
         court_id=court_id,
     )
-    items, total = service.list_reservations(db, filters, pagination, now)
+    items, total = service.list_reservations(db, user, filters, pagination, now)
     return Page[ReservationOut].build(items, pagination, total)
 
 

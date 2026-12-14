@@ -2,6 +2,42 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-13 (America/Lima) Buscador y filas de Inicio
+
+- Tarea: §11.10, PEN-19. Pedido: "esa barra de busqueda de cliente no rompe diseñO? y revisa esa otra cosa a ver si rompe diseño".
+- Hecho: en Alquileres el buscador tiene ancho fijo (`@3xl:w-80`) y ya no se estira hasta el borde. En Inicio, la lista de reservas es su propio contenedor (`@container/list`) y desde 42rem usa columnas fijas; "Finalizada", el estado de pago y "Falta cobrar" quedan alineados entre filas.
+- Verificación: `pnpm lint` 0 avisos, `pnpm build` correcto, las clases nuevas están en el CSS generado y el servidor de desarrollo entrega los dos archivos actualizados (B-21). No se revisó en el navegador.
+- Después: "y ese falta cobrar? no lo sigue rompiendo?": la lista de Inicio pasó a tabla con títulos (Hora, Cliente, Estado, Pago, Falta cobrar), con el estado y el monto en todas las filas. "esta peor el filtro mira": el grupo de Estado, Pago y buscador, de ancho automático, se partía por dentro (B-22); ahora todos los filtros son hijos directos de una sola fila. Luego, "pero el espacio entre columnas de http://localhost:5173/ no deben estar separadas dinamicamente ? equitativamente?": las cinco columnas de la tabla de Inicio se reparten el ancho por igual (`minmax(...,1fr)`), en lugar de dejar todo el sobrante al cliente. Después, "ahora en alquileres": la tabla de Alquileres pasó a `table-fixed` (columnas del mismo ancho, "Acciones" de 6rem), Fecha, Hora y Teléfono con la misma letra que el resto y más aire entre "Falta cobrar" y "Pago". Por último, "las cabeceras de las columnas no estan centradas respecto a sus columnas" y "en ninguna de las vistas": `TableHead` y `TableCell` de `shared/ui/table.tsx` centran por defecto (Alquileres y Usuarios), Usuarios también pasó a `table-fixed`, y la tabla de Inicio centra títulos y datos desde 42rem (UI-05). Mismas verificaciones; sin navegador.
+## 2026-12-13 (America/Lima) Horas en 12 horas
+
+- Tarea: §11.9, PEN-19. Pedidos: "las horas deben ser en el otro formato de nomueros de hasta 12" y "seria am y pm colocar falta".
+- Hecho: nuevo `shared/ui/time-input.tsx` (texto más botones "am" y "pm") en lugar del campo `type="time"`, que mostraba 24 horas por el idioma del equipo. Entiende "7", "730", "7:30", "7:30 pm" y "19:30", y entrega "HH:MM" de 24 horas. En `shared/lib/dates.ts`: `clock12`, `formatTime`, `formatClockRange` y `parseTime12`; `formatTimeRange` y `formatDateTime` muestran 12 horas, así que cambian a la vez el listado, el detalle, los pagos, Inicio, el resumen del formulario y la imagen para compartir. Textos en `shared/i18n/es/time.ts`. En el formulario la fecha va sola y las dos horas debajo, en dos columnas, para que entren los botones.
+- Decisión: "am" y "pm" como los escribió el usuario. El campo vacío empieza en "pm". Mientras se escribe solo se envía una hora completa, para que la hora de fin no salte. El Excel sigue en 24 horas.
+- Verificación: `tsc -b`, `pnpm lint` 0 avisos, `pnpm build` correcto y una prueba suelta de la lectura de horas y los rangos. No se revisó en el navegador.
+- Después: el usuario vio "Algo salió mal" al tocar un horario libre de Inicio. El código estaba bien; el servidor de desarrollo servía una versión a medias del resumen del formulario (B-21). Se volvieron a guardar los archivos cambiados y se comprobó que el servidor entrega la versión actual.
+## 2026-12-13 (America/Lima) Correcciones, partes 2 a 8
+
+- Tarea: §11.2 a §11.8, PEN-19 partes 2 a 8. Pedido: "DALE AVANZA TODO".
+- Hecho (front): sin el ojo de Edge en el login; estados como palabra de color (`StatusBadge` sin ícono ni fondo; tokens `*-surface` retirados, `--warning` nuevo); barra lateral de shadcn restaurada, barra de arriba sin título, sin avatar (se borró `initials-avatar.tsx`) y pie con "Powered by ATLAS"; espacios y alturas de shadcn (32 px en laptop, 44 px en celular). Formulario de reserva con hora de inicio y de fin escritas (`type="time"`), sin "Otra hora", con duración, "termina al día siguiente", lista "Ya reservado este día" y aviso de cruce al momento; un adelanto de 0 ya no se envía como pago. Inicio con totales sin íconos y horarios libres en tramos. Alquileres con filtros en una fila, "Ver todo" para S y A y "Reservas de hoy." para el trabajador.
+- Hecho (API): ADR-18 reemplaza a ADR-16. `day_bounds` en `core/timezone.py`; se retiraron `journey_bounds`, `current_journey_date` y las columnas `courts.day_view_start` y `day_view_end` (migración `5b960a25f266`, aplicada en `kiara`). Disponibilidad con los 48 bloques del día y las reservas de las 24 horas siguientes; Inicio por día de calendario con `free_slots` en tramos y sin `journey_*`. Listado: `all_dates` para S y A, y el trabajador siempre hoy (BE-29).
+- Decisión: la hora de inicio define la fecha (una reserva a la 01:00 lleva la fecha de ese día); a la 01:00 Inicio ya muestra el día nuevo. Las horas fuera de :00 y :30 se avisan al guardar, no mientras se escriben, para no marcar error a media escritura.
+- Docs: ADR-18, BE-28 y BE-29, MD-24, DA-19, RQ-19, SPEC-03, SPEC-04, SPEC-06, SPEC-11, SPEC-13, SPEC-14, `api.md`, UI-01, TM-08 y el plan.
+- Verificación: API 102 pruebas, `ruff check` y `ruff format --check` sin errores, `alembic check` sin cambios pendientes. Front `tsc -b`, `pnpm lint` 0 avisos y `pnpm build` correcto (sigue el aviso conocido de tamaño, B-20). No se revisó en el navegador.
+## 2026-12-13 (America/Lima) Correcciones, parte 1: compartir reserva
+
+- Tarea: §11.1, PEN-19 parte 1. Pedido: "DALE GO".
+- Hecho: en `features/share-reservation` se quitaron los interruptores "Mostrar nombre del cliente" y "Mostrar información de pago". `reservationTicket` ya no recibe opciones ni lleva datos de pago; el título de la reserva vigente es siempre "¡Tu cancha está reservada!". El dibujo (`generate-ticket-image.ts`) perdió la sección de pago y la variante compacta. Se borraron de `share-reservation.ts` los textos de pago, de los interruptores y "¡Ya tenemos cancha!", y los íconos `check` y `dollar` del canvas. Nota en SPEC-14.
+- Verificación: `pnpm lint` 0 avisos, `pnpm build` correcto y una búsqueda sin restos de lo borrado. No se revisó en el navegador.
+
+## 2026-12-13 (America/Lima) Plan de correcciones de diseño
+
+- Tarea: §11.0; nuevo PEN-19.
+- Hecho: se levantaron PostgreSQL (con `pg_ctl`; se recuperó solo de un apagado brusco), la API y el front tras el pull del commit de diseño del 2026-12-12. Se revisó ese commit (86 archivos del front) contra las cinco capturas del usuario. Plan en siete partes en `docs/front/correcciones_mi_causita/README.md`, con el pedido tal como llegó y las capturas.
+- Decisión: las capturas se guardaron con la contraseña del login y los teléfonos de los clientes tapados. La carpeta va en `docs/front/` y no en `front/`, porque la documentación vive en `docs/`. La parte 6 (trabajador limitado al día) cambia un permiso, así que va también en la API.
+- Verificación: no se tocó código. `/api/health` respondió directo y por el proxy del front.
+- Después: el usuario respondió las decisiones 3a, 3b, 4a, 6a y 6b, y pidió quitar el horario de 3 pm a 2 am (trabajo a cualquier hora, también de madrugada y en la mañana), quitar "Otra hora" y escribir la hora. Se agregó la parte 8. Para la hora se eligió un campo escrito y no una lista. ADR-16 se reemplazará al hacer esa parte.
+- Pendiente: el visto bueno del usuario para cada parte.
+
 ## 2026-12-11 (America/Lima) Ejecución local
 
 - Tarea: §10.

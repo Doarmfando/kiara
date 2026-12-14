@@ -61,19 +61,69 @@ export function formatShortDate(date: string): string {
   return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
 }
 
-const dateTimeFormat = new Intl.DateTimeFormat('es-PE', {
+const limaClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: LIMA_TZ,
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   hour12: false,
 })
 
-/** Fecha y hora ISO de la API mostrada en Lima: "09/12/2026, 19:00". */
+/** Fecha y hora ISO de la API mostrada en Lima: "09/12/2026, 7:00 p. m.". */
 export function formatDateTime(iso: string): string {
-  return dateTimeFormat.format(new Date(iso))
+  const value = new Date(iso)
+  return `${formatShortDate(isoDateFormat.format(value))}, ${formatTime(limaClock.format(value))}`
+}
+
+// Las horas se muestran en formato de 12 horas con a. m. y p. m. (pedido del 2026-12-13).
+// La API y el formulario siguen trabajando con "HH:MM" de 24 horas.
+export type Period = 'am' | 'pm'
+const NBSP = ' '
+const periodText = (period: Period) => t.time[period].replaceAll(' ', NBSP)
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** "19:30" -> { hour: 7, minute: "30", period: "pm" }; "00:00" -> 12 a. m. */
+export function clock12(time: string): { hour: number; minute: string; period: Period } {
+  const total = ((timeToMinutes(time) % 1440) + 1440) % 1440
+  const hours = Math.floor(total / 60)
+  return { hour: hours % 12 || 12, minute: pad(total % 60), period: hours < 12 ? 'am' : 'pm' }
+}
+
+/** "19:30" -> "7:30 p. m.". */
+export function formatTime(time: string): string {
+  const { hour, minute, period } = clock12(time)
+  return `${hour}:${minute}${NBSP}${periodText(period)}`
+}
+
+/** "7:00 – 8:30 p. m."; si cambia de a. m. a p. m., ambas: "11:00 p. m. – 1:00 a. m.". */
+export function formatClockRange(start: string, end: string): string {
+  const from = clock12(start)
+  const first = from.period === clock12(end).period ? `${from.hour}:${from.minute}` : formatTime(start)
+  return `${first} – ${formatTime(end)}`
+}
+
+/**
+ * Lo escrito en un campo de hora ("7", "730", "7:30", "7:30 pm", "19:30") a "HH:MM" de 24 horas.
+ * `period` es el a. m. o p. m. elegido; una "a" o "p" escrita, o una hora de 13 a 23, manda. null si no se entiende.
+ */
+export function parseTime12(text: string, period: Period): { value: string; period: Period } | null {
+  const match = /^(\d{1,2})(?::?(\d{2}))?\s*(?:([ap])\.?\s*(?:m\.?)?)?$/i.exec(text.trim())
+  if (!match) return null
+  const hour = Number(match[1])
+  const minute = Number(match[2] ?? '0')
+  if (hour > 23 || minute > 59) return null
+  const typed = match[3]?.toLowerCase()
+  let chosen: Period = typed === 'a' ? 'am' : typed === 'p' ? 'pm' : period
+  let hours24: number
+  if (hour === 0) {
+    hours24 = 0
+    chosen = 'am'
+  } else if (hour > 12) {
+    hours24 = hour
+    chosen = 'pm'
+  } else {
+    hours24 = (hour % 12) + (chosen === 'pm' ? 12 : 0)
+  }
+  return { value: `${pad(hours24)}:${pad(minute)}`, period: chosen }
 }
 
 export function timeToMinutes(time: string): number {
@@ -92,9 +142,9 @@ export function limaEpoch(date: string, time: string): number {
   return Date.parse(`${date}T${time}:00${LIMA_OFFSET}`)
 }
 
-/** Añade el cambio de día usando la fecha efectiva de fin en Lima. */
+/** Rango en 12 horas con el cambio de día, según la fecha efectiva de fin en Lima. */
 export function formatTimeRange(start: string, end: string, date: string, endsAt: string) {
   const endDate = isoDateFormat.format(new Date(endsAt))
   const days = (utcNoon(endDate).getTime() - utcNoon(date).getTime()) / 86_400_000
-  return `${start} – ${end}${days > 0 ? ' ' + t.reservation.dayOffset(days) : ''}`
+  return `${formatClockRange(start, end)}${days > 0 ? ' ' + t.reservation.dayOffset(days) : ''}`
 }

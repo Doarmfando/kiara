@@ -16,6 +16,11 @@
   a[href] {
     @apply cursor-pointer;
   }
+  /* Edge pone su propio ojito en los campos de contraseña; la app ya trae el suyo. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
   html {
     @apply font-sans;
     scroll-padding-block: 4.5rem 5rem;
@@ -37,6 +42,6 @@
     @apply min-w-0 rounded-xl border bg-card shadow-panel;
   }
   .field-section {
-    @apply min-w-0 rounded-xl border bg-card p-3.5 shadow-panel sm:p-4;
+    @apply min-w-0 rounded-xl border bg-card p-4 shadow-panel;
   }
 }

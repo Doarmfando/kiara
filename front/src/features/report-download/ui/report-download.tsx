@@ -18,7 +18,7 @@ export function ReportDownload() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-11">
+        <Button variant="outline" className="h-11 md:h-8">
           <Download aria-hidden="true" />{t.report.open}
         </Button>
       </DialogTrigger>

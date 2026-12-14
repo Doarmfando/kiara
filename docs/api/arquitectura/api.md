@@ -43,14 +43,14 @@ Roles: S superadmin, A administrador, T trabajador.
 - `PATCH /api/customers/{id}`: S, A, T. SPEC-03. Existente.
 - `GET /api/availability`: S, A, T. SPEC-04. Existente.
 - Retirados antes de implementarse (ADR-15): `GET /api/pricing/quote` y `GET /api/courts/{id}/rates`. La tarifa viaja en `GET /api/courts` (SPEC-08).
-- `GET /api/reservations`: S, A, T. SPEC-04. Existente.
+- `GET /api/reservations`: S, A, T (T siempre ve solo hoy; BE-29). SPEC-04. Existente.
 - `POST /api/reservations`: S, A, T. SPEC-04. Existente.
 - `GET /api/reservations/{id}`: S, A, T. SPEC-04. Existente.
 - `PATCH /api/reservations/{id}`: S, A, T. SPEC-04. Existente.
 - `POST /api/reservations/{id}/cancel`: S, A; T según DA-07. SPEC-04. Existente.
 - `POST /api/reservations/{id}/payments`: S, A, T. SPEC-05. Existente.
 - `POST /api/payments/{id}/void`: S, A. SPEC-05. Existente.
-- `GET /api/dashboard/today`: S, A, T (totales solo de la jornada actual, para todos; DA-11). SPEC-06. Existente.
+- `GET /api/dashboard/today`: S, A, T (totales solo de hoy, para todos; DA-11). SPEC-06. Existente.
 - `GET /api/reports/columns`: S, A. SPEC-07. Existente.
 - `GET /api/reports/reservations.xlsx`: S, A. SPEC-07. Existente.
 
@@ -62,7 +62,8 @@ Roles: S superadmin, A administrador, T trabajador.
 
 - `court_id` es opcional en `GET /api/availability`, `POST /api/reservations` y `GET /api/dashboard/today`: sin él se usa la primera cancha activa (hoy hay una sola).
 - `GET /api/availability`: cada elemento de `reservations` trae también `customer_name` y `payment_status`. `max_free_minutes` llega como máximo a 1440 si no hay otra reserva después; en un bloque ocupado es 0.
-- `GET /api/dashboard/today`: agrega `journey_start` y `journey_end`; `free_slots` son los bloques libres de la jornada que aún no terminaron, cada uno `{date, start_time, end_time}`.
-- `GET /api/reservations` sin fechas lista desde hoy por fecha de calendario de Lima. `status` acepta `active` (por defecto), `cancelled` o `all`.
+- `GET /api/dashboard/today`: `free_slots` son los tramos libres seguidos del día que aún no terminaron, cada uno `{date, start_time, end_time}`; `end_time` "00:00" es la medianoche al final del día. Cambiado el 2026-12-13 (ADR-18): sin `journey_start` ni `journey_end`.
+- `GET /api/reservations` sin fechas lista desde hoy por fecha de calendario de Lima; con `all_dates=true` (solo S y A) lista todas las fechas. Para T la API usa siempre hoy, sin importar lo que envíe (BE-29). `status` acepta `active` (por defecto), `cancelled` o `all`.
+- `GET /api/availability` y `GET /api/courts` ya no traen `day_view_start` ni `day_view_end` (ADR-18). La disponibilidad trae los 48 bloques del día y en `reservations` también las de las 24 horas siguientes.
 - `POST /api/payments/{id}/void` sobre un pago ya anulado: 409 `PAYMENT_ALREADY_VOIDED`.
 - Reporte con una sola fecha: `reservas_<desde>_fin.xlsx` o `reservas_inicio_<hasta>.xlsx`.

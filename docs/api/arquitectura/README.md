@@ -27,7 +27,7 @@ Existente:
 - `app/core/timezone.py`: zona del negocio, `now_local()`, `local_datetime()`, `to_local()` y la dependencia `Now` (hora inyectable en pruebas, P-24).
 - `app/core/schemas.py`: `Money` (sale como `"80.00"`), `ClockTime` (`HH:MM`), textos opcionales, motivo, paginación (`Pagination`, `Page[T]`).
 - `app/modules/users/`: comando `create-superadmin` y gestión por rol (SPEC-02).
-- `app/modules/courts/`: canchas y cálculo de la jornada (`journey_bounds`, `current_journey_date`; ADR-16).
+- `app/modules/courts/`: canchas activas. El día completo de Lima se calcula con `day_bounds` en `app/core/timezone.py` (ADR-18).
 - `app/modules/customers/`: clientes (SPEC-03).
 - `app/modules/reservations/`: reservas y pagos en `service.py`, disponibilidad en `availability.py` (SPEC-04, SPEC-05).
 - `app/modules/dashboard/`: Inicio (SPEC-06). `app/modules/reports/`: Excel (SPEC-07).
@@ -40,7 +40,7 @@ Existente:
 - AR-05 `auth`: login, logout, sesión actual. SPEC-01.
 - AR-06 `users`: gestión de usuarios y roles. SPEC-02.
 - AR-07 `customers` y `courts`: clientes y canchas. SPEC-03.
-- AR-08 `reservations`: reservas, disponibilidad por jornada y pagos (los pagos viven aquí porque no existen sin reserva). SPEC-04 y SPEC-05. La tarifa es un campo de `courts` (SPEC-08).
+- AR-08 `reservations`: reservas, disponibilidad del día y pagos (los pagos viven aquí porque no existen sin reserva). SPEC-04 y SPEC-05. La tarifa es un campo de `courts` (SPEC-08).
 - AR-09 `dashboard` y `reports`: Inicio del día y Excel. SPEC-06 y SPEC-07.
 
 ## Flujo de una petición

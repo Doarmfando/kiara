@@ -40,24 +40,24 @@ export function ReservationDetailPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4">
       <PageHeader title={data.customer.full_name} actions={
         <>
-          <Button asChild variant="ghost" className="h-11 text-muted-foreground">
+          <Button asChild variant="ghost" className="h-11 md:h-8 text-muted-foreground">
             <Link to={returnTo}><ArrowLeft aria-hidden="true" />{t.reservation.back}</Link>
           </Button>
           <ReservationStatusBadge status={data.status} finished={data.is_finished} />
-          {active && <Button asChild variant="outline" className="h-11">
+          {active && <Button asChild variant="outline" className="h-11 md:h-8">
             <Link to={paths.reservationEdit(data.id)} state={{ returnTo }}><Pencil aria-hidden="true" />{t.reservation.edit}</Link>
           </Button>}
         </>
       } />
-      <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(19rem,0.82fr)] @4xl:gap-5">
+      <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(19rem,0.82fr)]">
         <aside className="@4xl:col-start-2 @4xl:row-start-1" aria-label={t.payment.summary}>
           <ReservationFinance data={data} />
         </aside>
         <div className="grid min-w-0 gap-4 @4xl:col-start-1 @4xl:row-start-1">
-          <section className="surface p-4 sm:p-5">
+          <section className="surface p-4">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <CalendarDays aria-hidden="true" className="size-4 text-primary" />{t.reservation.tracking}
@@ -88,7 +88,7 @@ export function ReservationDetailPage() {
           </section>
 
           <section className="surface">
-            <h2 className="flex items-center gap-2 border-b px-4 py-4 text-base font-semibold sm:px-5">
+            <h2 className="flex items-center gap-2 border-b px-4 py-4 text-base font-semibold">
               <History aria-hidden="true" className="size-4 text-primary" />{t.payment.history}
             </h2>
             <PaymentList reservationId={data.id} payments={data.payments} canVoid={isManager} />

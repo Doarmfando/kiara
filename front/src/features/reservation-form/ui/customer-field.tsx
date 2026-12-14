@@ -48,7 +48,7 @@ export function CustomerField({ form }: Props) {
             <Input
               {...fieldA11y('new-name', errors.newName?.message)}
               autoComplete="off"
-              className="h-11"
+              className="h-11 md:h-8"
               {...form.register('newName')}
             />
           </FormField>
@@ -57,12 +57,12 @@ export function CustomerField({ form }: Props) {
               {...fieldA11y('new-phone', errors.newPhone?.message)}
               inputMode="numeric"
               autoComplete="off"
-              className="h-11"
+              className="h-11 md:h-8"
               {...form.register('newPhone')}
             />
           </FormField>
         </div>
-        <Button type="button" variant="link" className="h-11 self-start px-0 md:h-9" onClick={() => switchMode('existing')}>
+        <Button type="button" variant="link" className="h-11 md:h-8 self-start px-0 md:h-8" onClick={() => switchMode('existing')}>
           {t.customer.existingCustomer}
         </Button>
       </fieldset>
@@ -89,7 +89,7 @@ export function CustomerField({ form }: Props) {
         <SearchInput
           {...fieldA11y('customer-search', errors.customerId?.message)}
           autoComplete="off"
-          className="h-11"
+          className="h-11 md:h-8"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -100,9 +100,9 @@ export function CustomerField({ form }: Props) {
             <li className="text-sm text-muted-foreground">{t.customer.searching}</li>
           )}
           {search.isError && (
-            <li role="alert" className="flex flex-wrap items-center gap-2 rounded-lg bg-pending-surface px-3 py-2 text-sm text-pending-ink">
+            <li role="alert" className="flex flex-wrap items-center gap-2 text-sm font-medium text-warning">
               {t.customer.searchError}
-              <Button type="button" variant="outline" className="h-11" onClick={() => void search.refetch()}>{t.system.retry}</Button>
+              <Button type="button" variant="outline" className="h-11 md:h-8" onClick={() => void search.refetch()}>{t.system.retry}</Button>
             </li>
           )}
           {!search.isError && !search.isFetching && results.length === 0 && (
@@ -113,7 +113,7 @@ export function CustomerField({ form }: Props) {
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-11 w-full justify-start whitespace-normal py-2 text-left not-disabled:hover:bg-primary-subtle"
+                className="min-h-11 md:min-h-8 w-full justify-start whitespace-normal py-2 text-left not-disabled:hover:bg-primary-subtle"
                 onClick={() => choose(customer.id, `${customer.full_name} · ${customer.phone}`)}
               >
                 <span className="min-w-0 break-words font-medium">{customer.full_name}</span>
@@ -123,7 +123,7 @@ export function CustomerField({ form }: Props) {
           ))}
         </ul>
       )}
-      <Button type="button" variant="outline" className="h-11 self-start text-primary" onClick={() => switchMode('new')}>
+      <Button type="button" variant="outline" className="h-11 md:h-8 self-start text-primary" onClick={() => switchMode('new')}>
         <Plus aria-hidden="true" />{t.customer.newCustomer}
       </Button>
     </div>

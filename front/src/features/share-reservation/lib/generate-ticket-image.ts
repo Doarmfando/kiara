@@ -1,5 +1,4 @@
-// Dibuja un PNG opaco, independiente del viewport y de la interfaz.
-import { t } from '@/shared/i18n'
+// Dibuja un PNG opaco, independiente del viewport y de la interfaz. Nunca incluye el pago.
 import type { ReservationTicket } from '../model/reservation-ticket'
 import { renderHeader, renderPerforation } from './ticket-artwork'
 import {
@@ -7,8 +6,6 @@ import {
   TICKET_CONTENT, TICKET_EDGE, TICKET_FONT, TICKET_MARGIN, TICKET_SCALE, TICKET_WIDTH,
 } from './ticket-canvas'
 
-const paymentIcons = { paid: 'check', partial: 'dollar', pending: 'clock' } as const
-const copy = t.shareReservation
 const x = TICKET_MARGIN
 const right = TICKET_WIDTH - x
 
@@ -24,17 +21,17 @@ async function loadAssets(ticket: ReservationTicket) {
 }
 
 function headerText(ctx: CanvasRenderingContext2D, ticket: ReservationTicket, y: number) {
-  const titleSize = fit(ctx, ticket.title, TICKET_CONTENT, ticket.payment ? 36 : 41, 32, 750)
+  const titleSize = fit(ctx, ticket.title, TICKET_CONTENT, 41, 32, 750)
   font(ctx, titleSize, 750)
   const title = wrap(ctx, ticket.title, TICKET_CONTENT)
   const nameSize = fit(ctx, ticket.name, TICKET_CONTENT, 25, 20, 600)
   font(ctx, nameSize, 600)
-  const name = ticket.name ? wrap(ctx, ticket.name, TICKET_CONTENT) : []
+  const name = wrap(ctx, ticket.name, TICKET_CONTENT)
   const titleStep = titleSize + 5
   const nameStep = nameSize + 5
   const nameTop = y + title.length * titleStep + 4
   return {
-    bottom: name.length ? nameTop + name.length * nameStep : y + title.length * titleStep,
+    bottom: nameTop + name.length * nameStep,
     paint() {
       const titleColor = ticketColor(ticket.variant === 'cancelled' ? 'pending-ink' : 'ticket-ink')
       title.forEach((line, i) => text(ctx, line, x, y + i * titleStep, titleSize, 750, titleColor))
@@ -48,54 +45,20 @@ function schedule(ctx: CanvasRenderingContext2D, ticket: ReservationTicket, y: n
   const cancelled = ticket.variant === 'cancelled'
   const accent = ticketColor(cancelled ? 'ticket-muted' : 'ticket-blue')
   const muted = ticketColor('ticket-muted')
-  const compact = ticket.payment !== null
   const gutter = x + 19
-  const timeTop = y + (compact ? 45 : 50)
+  const timeTop = y + 50
 
-  box(ctx, x, y, TICKET_CONTENT, height, 13, ticketColor(cancelled ? 'finished-surface' : 'ticket-soft'))
+  box(ctx, x, y, TICKET_CONTENT, height, 13, ticketColor(cancelled ? 'ticket-cancelled' : 'ticket-soft'))
   icon(ctx, cancelled ? 'ban' : 'calendar', gutter, y + 18, 19, accent)
   const dateSize = fit(ctx, ticket.date, TICKET_CONTENT - 67, 19, 16, 600)
   text(ctx, ticket.date, gutter + 29, y + 15, dateSize, 600, ink)
-  const timeSize = tabularText(ctx, ticket.time, gutter, timeTop, TICKET_CONTENT - 38, compact ? 56 : 64, 750, accent)
+  const timeSize = tabularText(ctx, ticket.time, gutter, timeTop, TICKET_CONTENT - 38, 64, 750, accent)
   const durationTop = timeTop + timeSize + 6
   icon(ctx, 'clock', gutter, durationTop + 2, 16, accent)
   text(ctx, ticket.duration, gutter + 25, durationTop, 17, 550, muted)
   if (ticket.endsNextDay) {
     text(ctx, ticket.endsNextDay, gutter + 25, durationTop + 23, 15, 550, muted)
   }
-}
-
-function paymentRow(ctx: CanvasRenderingContext2D, label: string, amount: string, y: number) {
-  text(ctx, label, x, y, 17, 550, ticketColor('ticket-muted'))
-  tabularText(ctx, amount, right, y - 2, TICKET_CONTENT - 185, 20, 700, ticketColor('ticket-ink'), 'right')
-}
-
-function renderPayment(ctx: CanvasRenderingContext2D, ticket: ReservationTicket, y: number) {
-  const payment = ticket.payment
-  if (!payment) return
-  const outstanding = payment.outstanding
-
-  text(ctx, copy.payment, x, y + 3, 19, 700, ticketColor('ticket-ink'))
-  if (outstanding) {
-    const { status } = outstanding
-    const badge = copy.paymentStatus[status]
-    font(ctx, 13, 700)
-    const badgeWidth = Math.ceil(ctx.measureText(badge).width) + 38
-    const badgeX = right - badgeWidth
-    const ink = ticketColor(`${status}-ink`)
-    box(ctx, badgeX, y, badgeWidth, 27, 13.5, ticketColor(`${status}-surface`))
-    icon(ctx, paymentIcons[status], badgeX + 9, y + 6, 15, ink)
-    text(ctx, badge, badgeX + 30, y + 6, 13, 700, ink)
-  }
-
-  paymentRow(ctx, copy.total, payment.total, y + 41)
-  paymentRow(ctx, copy.paid, payment.paid, y + 70)
-  if (!outstanding) return
-
-  const ink = outstanding.status === 'paid' ? ticketColor('ticket-ink') : ticketColor(`${outstanding.status}-ink`)
-  box(ctx, x, y + 101, TICKET_CONTENT, 48, 10, ticketColor('ticket-soft'))
-  text(ctx, copy.balance, x + 14, y + 114, 17, 700, ink)
-  tabularText(ctx, outstanding.balance, right - 14, y + 111, TICKET_CONTENT - 186, 25, 750, ink, 'right')
 }
 
 export async function generateTicketImage(ticket: ReservationTicket) {
@@ -106,13 +69,9 @@ export async function generateTicketImage(ticket: ReservationTicket) {
   const top = 164
   const heading = headerText(ctx, ticket, top)
   const scheduleTop = heading.bottom + 18
-  const scheduleHeight = (ticket.payment ? 137 : 164) + (ticket.endsNextDay ? 23 : 0)
+  const scheduleHeight = 164 + (ticket.endsNextDay ? 23 : 0)
   const divider = scheduleTop + scheduleHeight + 20
-  const paymentTop = divider + 21
-  const contentBottom = ticket.payment ? paymentTop + (ticket.payment.outstanding ? 149 : 97) : divider
-  const baselineHeight = ticket.payment ? 675 : 552
-  const omittedHeight = (ticket.name ? 0 : 26) + (ticket.payment && !ticket.payment.outstanding ? 48 : 0)
-  const height = Math.max(baselineHeight - omittedHeight, contentBottom + 89)
+  const height = Math.max(552, divider + 89)
 
   canvas.width = TICKET_WIDTH * TICKET_SCALE
   canvas.height = height * TICKET_SCALE
@@ -124,7 +83,6 @@ export async function generateTicketImage(ticket: ReservationTicket) {
   heading.paint()
   schedule(ctx, ticket, scheduleTop, scheduleHeight)
   renderPerforation(ctx, divider)
-  renderPayment(ctx, ticket, paymentTop)
 
   const footerSize = fit(ctx, ticket.footer, TICKET_CONTENT - 36, 16, 13, 700)
   const footerTop = height - 62

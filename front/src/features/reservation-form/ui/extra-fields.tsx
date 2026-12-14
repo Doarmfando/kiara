@@ -25,7 +25,7 @@ export function ExtraFields({ form, isNew, suggested, priceEdited, onPriceEdited
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id="price" label={t.reservation.priceLabel} error={errors.price?.message}>
             <MoneyInput
-              {...fieldA11y('price', errors.price?.message)} className="h-11 sm:max-w-56" {...price}
+              {...fieldA11y('price', errors.price?.message)} className="h-11 md:h-8 sm:max-w-56" {...price}
               onChange={(event) => {
                 onPriceEdited(true)
                 void price.onChange(event)
@@ -34,7 +34,7 @@ export function ExtraFields({ form, isNew, suggested, priceEdited, onPriceEdited
           </FormField>
           {isNew && (
             <FormField id="advance" label={t.reservation.advance} error={errors.advanceAmount?.message}>
-              <MoneyInput {...fieldA11y('advance', errors.advanceAmount?.message)} className="h-11 sm:max-w-56" {...form.register('advanceAmount')} />
+              <MoneyInput {...fieldA11y('advance', errors.advanceAmount?.message)} className="h-11 md:h-8 sm:max-w-56" {...form.register('advanceAmount')} />
             </FormField>
           )}
         </div>
@@ -42,7 +42,7 @@ export function ExtraFields({ form, isNew, suggested, priceEdited, onPriceEdited
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-primary-subtle px-3 py-1 text-sm text-primary">
             <span>{t.reservation.rateHint(formatMoney(suggested))}</span>
             <Button
-              type="button" variant="ghost" className="h-11 text-primary"
+              type="button" variant="ghost" className="h-11 md:h-8 text-primary"
               onClick={() => {
                 form.setValue('price', suggested, { shouldValidate: true })
                 onPriceEdited(false)

@@ -1,6 +1,6 @@
 """Reglas que garantiza la base de datos (PEN-06; SPEC-04 CA-01, CA-03, CA-04, CA-12; MD-xx)."""
 
-from datetime import datetime, time
+from datetime import datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -55,8 +55,6 @@ def test_initial_court_has_default_values(db: Session) -> None:
     assert court.slot_minutes == 30
     assert court.min_duration_minutes == 30
     assert court.default_duration_minutes == 60
-    assert court.day_view_start == time(15, 0)
-    assert court.day_view_end == time(2, 0)
 
 
 def test_overlapping_active_reservations_are_rejected(db: Session, base: dict[str, int]) -> None:

@@ -23,10 +23,11 @@ Además de lo de abajo, existen dos restricciones no listadas antes: `ck_users_u
 
 ### courts
 
-- MD-20 `name text` único; `hourly_rate numeric(10,2)` mayor o igual a 0, solo para sugerir el monto (ADR-15); `slot_minutes smallint` por defecto 30; `min_duration_minutes smallint` por defecto 30; `default_duration_minutes smallint` por defecto 60 (DA-03, ADR-14); `day_view_start time` y `day_view_end time`, la jornada que muestran las vistas del día (ADR-16; si `day_view_end` es menor o igual que `day_view_start`, termina al día siguiente); `is_active boolean`.
-- MD-21 La primera migración crea una cancha "Cancha 1" con `hourly_rate` 40.00, `day_view_start` 15:00 y `day_view_end` 02:00, y los demás valores por defecto.
+- MD-20 `name text` único; `hourly_rate numeric(10,2)` mayor o igual a 0, solo para sugerir el monto (ADR-15); `slot_minutes smallint` por defecto 30; `min_duration_minutes smallint` por defecto 30; `default_duration_minutes smallint` por defecto 60 (DA-03, ADR-14); `is_active boolean`.
+- MD-21 La primera migración crea una cancha "Cancha 1" con `hourly_rate` 40.00 y los demás valores por defecto.
 - MD-22 Retirado: `opens_at` y `closes_at` como horario obligatorio (ADR-14).
-- MD-23 Cambiar la tarifa o la jornada es una migración de datos; no hay pantalla para eso (DA-20).
+- MD-23 Cambiar la tarifa es una migración de datos; no hay pantalla para eso (DA-20).
+- MD-24 Retirados el 2026-12-13: `day_view_start` y `day_view_end` (la jornada de 15:00 a 02:00). La migración `5b960a25f266` los borra; las vistas del día usan el día completo (ADR-18).
 
 ### court_rates
 

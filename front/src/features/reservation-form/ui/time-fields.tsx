@@ -1,122 +1,95 @@
-// Fecha, hora de inicio (solo bloques libres u "Otra hora") y hora de fin (SPEC-14 pasos 1 a 3).
+// Fecha, hora de inicio y hora de fin escritas a mano en 12 horas, con lo ya reservado ese dia
+// (SPEC-14, ADR-18).
 import { CalendarDays } from 'lucide-react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
+import type { DayReservation } from '@/entities/reservation'
 import { t } from '@/shared/i18n'
-import { FormField, fieldA11y } from '@/shared/ui/form-field'
+import { formatClockRange } from '@/shared/lib/dates'
 import { Button } from '@/shared/ui/button'
+import { FormField, fieldA11y } from '@/shared/ui/form-field'
 import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
 import { Skeleton } from '@/shared/ui/skeleton'
+import { TimeInput } from '@/shared/ui/time-input'
 import type { FormValues } from '../model/form'
-import { OTHER, type EndOption, type StartOption } from '../model/time-options'
-
-const SELECT = 'w-full [&_select]:h-11 [&_select]:tabular-nums'
 
 type Props = {
   form: UseFormReturn<FormValues>
   loading: boolean
   failed: boolean
   onRetry: () => void
-  journey: StartOption[]
-  anyTime: StartOption[]
-  ends: EndOption[]
+  duration: number
+  nextDay: boolean
+  conflict?: DayReservation
+  taken: DayReservation[]
   onDate: (date: string) => void
-  onStart: (value: string) => void
-  onOtherTime: (time: string) => void
-  onDuration: (minutes: number) => void
+  onStart: (time: string) => void
+  onEnd: (time: string) => void
 }
 
 export function TimeFields(props: Props) {
-  const { form, loading, journey, anyTime, ends } = props
+  const { form, conflict, taken } = props
   const { errors } = form.formState
-  const [date, start, otherTime, duration] = useWatch({
-    control: form.control,
-    name: ['date', 'start', 'otherTime', 'duration'],
-  })
+  const [date, start, end] = useWatch({ control: form.control, name: ['date', 'start', 'end'] })
+  const endError =
+    errors.end?.message ??
+    (conflict ? t.reservation.conflict(formatClockRange(conflict.start_time, conflict.end_time), conflict.customer_name) : undefined)
+  const endHint = props.duration > 0 ? t.reservation.endHint(props.duration, props.nextDay) : undefined
 
   return (
     <section className="field-section flex flex-col gap-4">
       <h2 className="flex items-center gap-2 text-base font-semibold"><CalendarDays className="size-4 text-primary" aria-hidden="true" />{t.reservation.schedule}</h2>
-      <FormField id="date" label={t.reservation.date} error={errors.date?.message}>
-        <Input
-          {...fieldA11y('date', errors.date?.message)}
-          type="date"
-          className="h-11"
-          value={date}
-          onChange={(event) => props.onDate(event.target.value)}
-        />
-      </FormField>
+      <div className="grid gap-4 @xl:grid-cols-2">
+        <FormField id="date" label={t.reservation.date} error={errors.date?.message} className="@xl:col-span-2 @xl:w-[calc(50%-0.5rem)]">
+          <Input
+            {...fieldA11y('date', errors.date?.message)}
+            type="date"
+            className="h-11 md:h-8"
+            value={date}
+            onChange={(event) => props.onDate(event.target.value)}
+          />
+        </FormField>
+        <FormField id="start" label={t.reservation.startTime} error={errors.start?.message}>
+          <TimeInput
+            {...fieldA11y('start', errors.start?.message)}
+            label={t.reservation.startTime}
+            className="h-11 md:h-8"
+            value={start}
+            onValueChange={props.onStart}
+          />
+        </FormField>
+        <FormField id="end" label={t.reservation.endTime} error={endError} hint={endHint}>
+          <TimeInput
+            {...fieldA11y('end', endError, endHint)}
+            label={t.reservation.endTime}
+            className="h-11 md:h-8"
+            value={end}
+            onValueChange={props.onEnd}
+          />
+        </FormField>
+      </div>
 
-      {loading ? (
-        <Skeleton className="h-11 w-full" />
+      {props.loading ? (
+        <Skeleton className="h-5 w-48" />
       ) : props.failed ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-pending-surface px-3 py-2 text-sm text-pending-ink">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-warning">
           {t.reservation.availabilityError}
-          <Button type="button" variant="outline" className="h-11" onClick={props.onRetry}>{t.system.retry}</Button>
+          <Button type="button" variant="outline" className="h-11 md:h-8" onClick={props.onRetry}>{t.system.retry}</Button>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <FormField
-              id="start"
-              label={t.reservation.startTime}
-              error={errors.start?.message}
-              hint={date && journey.length === 0 ? t.reservation.noFreeSlots : undefined}
-            >
-              <NativeSelect
-                {...fieldA11y(
-                  'start',
-                  errors.start?.message,
-                  date && journey.length === 0 ? t.reservation.noFreeSlots : undefined,
-                )}
-                className={SELECT}
-                value={start}
-                onChange={(event) => props.onStart(event.target.value)}
-              >
-                <NativeSelectOption value="">{t.reservation.chooseStart}</NativeSelectOption>
-                {journey.map((option) => (
-                  <NativeSelectOption key={option.value} value={option.value}>
-                    {option.label}
-                  </NativeSelectOption>
-                ))}
-                <NativeSelectOption value={OTHER}>{t.reservation.otherTime}</NativeSelectOption>
-              </NativeSelect>
-            </FormField>
-            {start === OTHER && (
-              <FormField id="other-time" label={t.reservation.otherTimeLabel} error={errors.otherTime?.message}>
-                <NativeSelect
-                  {...fieldA11y('other-time', errors.otherTime?.message)}
-                  className={SELECT}
-                  value={otherTime}
-                  onChange={(event) => props.onOtherTime(event.target.value)}
-                >
-                  <NativeSelectOption value="">{t.reservation.chooseStart}</NativeSelectOption>
-                  {anyTime.map((option) => (
-                    <NativeSelectOption key={option.value} value={option.value}>
-                      {option.label}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </FormField>
-            )}
-          </div>
-
-          <FormField id="end" label={t.reservation.endTime} error={errors.duration?.message} hint={ends.length ? undefined : t.reservation.timeUnavailable}>
-            <NativeSelect
-              {...fieldA11y('end', errors.duration?.message, ends.length ? undefined : t.reservation.timeUnavailable)}
-              className={SELECT}
-              disabled={ends.length === 0}
-              value={String(duration || '')}
-              onChange={(event) => props.onDuration(Number(event.target.value))}
-            >
-              {ends.length === 0 && <NativeSelectOption value="">-</NativeSelectOption>}
-              {ends.map((option) => (
-                <NativeSelectOption key={option.minutes} value={String(option.minutes)}>
-                  {option.label}
-                </NativeSelectOption>
+        <div className="flex flex-col gap-2 text-sm">
+          <p className="font-medium">{t.reservation.takenTitle}</p>
+          {taken.length === 0 ? (
+            <p className="text-muted-foreground">{t.reservation.takenEmpty}</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {taken.map((reservation) => (
+                <li key={reservation.id} className="rounded-md border px-2 py-1">
+                  <span className="tabular-nums">{formatClockRange(reservation.start_time, reservation.end_time)}</span>
+                  <span className="text-muted-foreground"> · {reservation.customer_name}</span>
+                </li>
               ))}
-            </NativeSelect>
-          </FormField>
+            </ul>
+          )}
         </div>
       )}
     </section>

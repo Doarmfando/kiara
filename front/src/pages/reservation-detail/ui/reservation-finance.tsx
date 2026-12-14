@@ -1,5 +1,5 @@
 // Resumen de saldo y acceso a cobrar antes del historial.
-import { CircleCheck, Wallet } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import { PaymentStatusText, type ReservationDetail } from '@/entities/reservation'
 import { AddPaymentForm } from '@/features/payments'
 import { t } from '@/shared/i18n'
@@ -15,7 +15,7 @@ export function ReservationFinance({ data }: { data: ReservationDetail }) {
 
   return (
     <section className="surface">
-      <div className="space-y-3 p-4 sm:p-5">
+      <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-semibold">
             <Wallet aria-hidden="true" className="size-4 text-primary" />{t.payment.summary}
@@ -25,7 +25,7 @@ export function ReservationFinance({ data }: { data: ReservationDetail }) {
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
           <div className="col-span-2">
             <dt className="text-xs font-medium text-muted-foreground">{t.reservation.balance}</dt>
-            <dd className={cn('break-words text-[1.75rem] leading-tight font-semibold tracking-tight tabular-nums', hasBalance && 'text-pending-ink')}>{formatMoney(data.balance)}</dd>
+            <dd className={cn('break-words text-2xl leading-tight font-semibold tracking-tight tabular-nums', hasBalance && 'text-pending-ink')}>{formatMoney(data.balance)}</dd>
           </div>
           <div className="min-w-0">
             <dt className="text-xs text-muted-foreground">{t.reservation.price}</dt>
@@ -44,11 +44,9 @@ export function ReservationFinance({ data }: { data: ReservationDetail }) {
           />
         )}
       </div>
-      {active && hasBalance && <div className="border-t p-4 sm:p-5"><AddPaymentForm reservation={data} /></div>}
+      {active && hasBalance && <div className="border-t p-4"><AddPaymentForm reservation={data} /></div>}
       {active && !hasBalance && (
-        <p className="mx-4 mb-4 flex items-center gap-2 rounded-lg bg-paid-surface px-3 py-2 text-sm font-semibold text-paid-ink sm:mx-5">
-          <CircleCheck aria-hidden="true" className="size-4" />{t.payment.complete}
-        </p>
+        <p className="mx-4 mb-4 text-sm font-medium text-paid-ink">{t.payment.complete}</p>
       )}
     </section>
   )

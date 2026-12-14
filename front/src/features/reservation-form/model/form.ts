@@ -1,15 +1,15 @@
-// Esquema y valores del formulario de reserva (SPEC-14).
+// Esquema y valores del formulario de reserva (SPEC-14). Las horas se escriben a mano (ADR-18).
 import { z } from 'zod'
 import { t } from '@/shared/i18n'
 import { AMOUNT_PATTERN, toCents } from '@/shared/lib/money'
-import { OTHER } from './time-options'
+
+export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export const schema = z
   .object({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t.reservation.required),
-    start: z.string().min(1, t.reservation.chooseStart),
-    otherTime: z.string(),
-    duration: z.number().int().positive(t.reservation.required),
+    start: z.string().regex(TIME_PATTERN, t.reservation.chooseStart),
+    end: z.string().regex(TIME_PATTERN, t.reservation.chooseEnd),
     customerMode: z.enum(['existing', 'new']),
     customerId: z.number().nullable(),
     customerLabel: z.string(),
@@ -22,7 +22,7 @@ export const schema = z
   })
   .superRefine((values, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message })
-    if (values.start === OTHER && !values.otherTime) issue('otherTime', t.reservation.chooseStart)
+    if (values.start && values.start === values.end) issue('end', t.reservation.sameTime)
     if (values.customerMode === 'existing' && values.customerId === null) {
       issue('customerId', t.customer.chooseOne)
     }
@@ -42,13 +42,3 @@ export const schema = z
   })
 
 export type FormValues = z.infer<typeof schema>
-
-/** Fecha y hora de inicio que se envian a la API, segun el bloque o "Otra hora". */
-export function startOf(values: Pick<FormValues, 'date' | 'start' | 'otherTime'>): {
-  date: string
-  time: string
-} | null {
-  if (values.start === OTHER) return values.otherTime ? { date: values.date, time: values.otherTime } : null
-  const [date, time] = values.start.split('|')
-  return date && time ? { date, time } : null
-}

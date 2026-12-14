@@ -1,4 +1,4 @@
-"""Reglas de reservas y pagos (SPEC-04, SPEC-05; BE-20 a BE-23, BE-26, BE-27).
+"""Reglas de reservas y pagos (SPEC-04, SPEC-05; BE-20 a BE-23, BE-26, BE-27, BE-29).
 
 Las funciones no confirman la transaccion: la ruta lo hace con `unit_of_work` (API-07).
 """
@@ -147,6 +147,7 @@ def get_reservation(db: Session, reservation_id: int) -> Reservation:
 class ReservationFilters:
     date_from: date | None = None
     date_to: date | None = None
+    all_dates: bool = False
     status: str = "active"
     payment_status: str | None = None
     q: str | None = None
@@ -180,14 +181,21 @@ def _filtered(query: Select, filters: ReservationFilters, paid: ColumnElement) -
 
 
 def list_reservations(
-    db: Session, filters: ReservationFilters, params: PageParams, now: datetime
+    db: Session, user: User, filters: ReservationFilters, params: PageParams, now: datetime
 ) -> tuple[list[ReservationOut], int]:
+    """Listado con filtros. El trabajador solo ve las reservas que empiezan hoy, pida lo que
+    pida; superadmin y administrador pueden pedir todas las fechas (PEN-19, BE-29)."""
+    today = to_local(now).date()
+    if user.role not in MANAGER_ROLES:
+        filters = replace(filters, date_from=today, date_to=today, all_dates=False)
+    elif filters.all_dates:
+        filters = replace(filters, date_from=None, date_to=None)
+    elif filters.date_from is None and filters.date_to is None:
+        filters = replace(filters, date_from=today)
     if filters.date_from and filters.date_to and filters.date_from > filters.date_to:
         raise AppError(
             400, "INVALID_DATE_RANGE", "La fecha inicial no puede ser posterior a la final."
         )
-    if filters.date_from is None and filters.date_to is None:
-        filters = replace(filters, date_from=to_local(now).date())
 
     paid_sq = paid_amounts()
     paid = func.coalesce(paid_sq.c.paid, 0)

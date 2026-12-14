@@ -95,6 +95,16 @@ Confirmada el 2026-12-10 (578 kB, 183 kB comprimido).
 Causa: el marco (sidebar, Radix) y `features/auth` (zod, react-hook-form) van en el paquete principal porque las guardas los cargan al inicio.
 Solución propuesta, no aplicada: cargar `AppShell` y el formulario a demanda, o separar dependencias en `build.rolldownOptions`. Es solo un aviso; el tamaño es aceptable para celular.
 
+### B-21 Vite en desarrollo se queda con una versión a medias de un archivo editado dos veces seguidas
+
+Confirmada el 2026-12-13: "Algo salió mal" al abrir Nueva reserva, con `ReferenceError: formatClockRange is not defined` en el registro de `pnpm dev`. El archivo en disco estaba bien.
+Causa: dos ediciones del mismo archivo en el mismo instante (primero el uso, luego la importación). El vigilante de Vite tomó solo la primera y siguió sirviendo esa versión, aun al recargar.
+Solución: volver a guardar el archivo (o reiniciar `pnpm dev`) y recargar la página. Para confirmarlo, pedir el módulo a `http://localhost:5173/src/...` y mirar sus importaciones. No pasa en el build.
+### B-22 Un grupo `flex` de ancho automático con hijos en porcentaje se parte por dentro
+
+Confirmada el 2026-12-13 en los filtros de Alquileres: Estado y Pago quedaron arriba y el buscador abajo, dentro de un grupo que debía ir en la misma fila que las fechas.
+Causa: el grupo era `flex-none` con `basis-auto` (su ancho sale del contenido) y sus hijos usaban `basis-[calc(50%...)]` y `basis-full`; el porcentaje de un contenedor sin ancho definido hace que el navegador lo mida mal y lo parta.
+Solución: poner todos los filtros como hijos directos de una sola fila `flex flex-wrap` y esconder en el celular cada uno con su propia clase, sin grupo intermedio.
 ### B-17 Una ruta del SPA da 404 al recargar en producción
 
 Causa: el servidor busca el archivo de la ruta.

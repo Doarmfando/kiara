@@ -20,7 +20,7 @@ export function UserEditPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t.user.editTitle} description={user.data.username} actions={
-        <Button asChild variant="outline" className="h-11"><Link to={ROUTES.users}><ArrowLeft aria-hidden="true" />{t.user.back}</Link></Button>
+        <Button asChild variant="outline" className="h-11 md:h-8"><Link to={ROUTES.users}><ArrowLeft aria-hidden="true" />{t.user.back}</Link></Button>
       } />
       <div className="grid max-w-[58rem] items-start gap-4 @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <UserEditForm

@@ -140,7 +140,7 @@ class AvailabilityOut(BaseModel):
     slot_minutes: int
     default_duration_minutes: int
     hourly_rate: Money
-    day_view_start: ClockTime
-    day_view_end: ClockTime
     slots: list[SlotOut]
+    # Reservas que cruzan con el dia o con las 24 horas siguientes (para revisar cruces de una
+    # reserva que pasa la medianoche).
     reservations: list[DayReservationOut]

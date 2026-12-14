@@ -46,14 +46,14 @@ export function LoginForm({ onSuccess }: Props) {
   })
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="username">{t.auth.username}</Label>
         <Input
           id="username"
           autoComplete="username"
           autoCapitalize="none"
-          className="h-11"
+          className="h-11 md:h-8"
           aria-invalid={errors.username ? true : undefined}
           aria-describedby={errors.username ? 'username-error' : undefined}
           {...form.register('username')}
@@ -72,14 +72,14 @@ export function LoginForm({ onSuccess }: Props) {
           id="password"
           type={showPassword ? "text" : "password"}
           autoComplete="current-password"
-          className="h-11 pr-12"
+          className="h-11 md:h-8 pr-12"
           aria-invalid={errors.password ? true : undefined}
           aria-describedby={errors.password ? 'password-error' : undefined}
           {...form.register('password')}
           />
           <Button
             type="button" variant="ghost" size="icon"
-            className="absolute inset-y-0 right-0 size-11 text-muted-foreground"
+            className="absolute inset-y-0 right-0 size-11 md:size-8 text-muted-foreground"
             aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
             onClick={() => setShowPassword((visible) => !visible)}
           >
@@ -99,7 +99,7 @@ export function LoginForm({ onSuccess }: Props) {
         </p>
       )}
 
-      <Button type="submit" className="h-11 w-full" disabled={login.isPending}>
+      <Button type="submit" className="h-11 md:h-8 w-full" disabled={login.isPending}>
         {login.isPending ? t.auth.submitting : t.auth.submit}
       </Button>
     </form>

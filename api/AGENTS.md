@@ -6,7 +6,7 @@
 - Quién lo usa: superadmin (desarrolladores), administrador (dueña) y trabajador.
 - Fuente de verdad de los datos: esta base de datos PostgreSQL.
 - Stack: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2 (síncrono), Alembic, psycopg 3, uv. Versiones en `docs/api/tecnologias/README.md`.
-- Estado al 2026-12-10: `GET /api/health`; modelos y migración inicial aplicada en la base local `kiara` (PEN-06); autenticación por cookie y comando `create-superadmin` (PEN-07); usuarios iniciales en la migración `6622c7e7a89b` (ADR-17). Todos los endpoints de `docs/api/arquitectura/api.md` implementados (PEN-10, PEN-11 y la parte API de PEN-13 a PEN-15), 98 pruebas contra `kiara_test`. Detalle en `docs/bitacora/README.md`.
+- Estado al 2026-12-13: `GET /api/health`; modelos y migración inicial aplicada en la base local `kiara` (PEN-06); autenticación por cookie y comando `create-superadmin` (PEN-07); usuarios iniciales en la migración `6622c7e7a89b` (ADR-17). Todos los endpoints de `docs/api/arquitectura/api.md` implementados (PEN-10, PEN-11 y la parte API de PEN-13 a PEN-15), 102 pruebas contra `kiara_test`. Día de 24 horas sin jornada (ADR-18, migración `5b960a25f266`) y listado del trabajador solo de hoy (BE-29). Detalle en `docs/bitacora/README.md`.
 
 ## Rol
 
@@ -45,7 +45,7 @@ Ningún cambio de comportamiento entra sin spec; ninguna spec queda sin prueba. 
 - Montos con `Decimal` y `numeric(10,2)`; fechas con zona, hora de negocio America/Lima.
 - Una migración aplicada no se edita.
 - Ninguna dependencia nueva sin preguntar y sin ADR.
-- Negocio: BE-20 a BE-28 en `docs/api/reglas/REGLAS.md` (sin cruces, pasos de 30 minutos, anulación, pagos, permisos por rol, precio libre, jornada).
+- Negocio: BE-20 a BE-29 en `docs/api/reglas/REGLAS.md` (sin cruces, pasos de 30 minutos, anulación, pagos, permisos por rol, precio libre, día de 24 horas, listado del trabajador).
 - `TEST_DATABASE_URL` apunta solo a `kiara_test`: pytest borra su esquema (B-34).
 
 ## Arquitectura de la API (resumen; fuente en `docs/api/reglas/REGLAS.md`)

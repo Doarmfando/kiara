@@ -9,6 +9,8 @@ from app.modules.reservations.schemas import ReservationOut
 
 
 class FreeSlotOut(BaseModel):
+    """Tramo libre seguido; `end_time` "00:00" es la medianoche al final del dia."""
+
     date: dt.date
     start_time: ClockTime
     end_time: ClockTime
@@ -25,8 +27,6 @@ class TotalsOut(BaseModel):
 class DashboardOut(BaseModel):
     date: dt.date
     now: dt.datetime
-    journey_start: dt.datetime
-    journey_end: dt.datetime
     reservations: list[ReservationOut]
     free_slots: list[FreeSlotOut]
     totals: TotalsOut

@@ -169,7 +169,7 @@ Cuándo revisarla: si aparecen tarifas distintas por horario o por día.
 
 ## ADR-16 Jornada de la tarde a la madrugada para las vistas del día
 
-- Estado: aceptada
+- Estado: reemplazada por ADR-18 el 2026-12-13
 - Fecha: 2026-12-10
 
 Contexto: el negocio trabaja por defecto desde las 15:00 hasta la madrugada, rara vez en la mañana, pero debe poder reservarse a cualquier hora (DA-19). Si "hoy" fuera el día de calendario, a la 01:00 Inicio mostraría un día vacío y escondería la noche en curso.
@@ -188,3 +188,14 @@ Decisión: la migración `6622c7e7a89b` inserta los tres usuarios con `ON CONFLI
 Alternativas: crearlos a mano con el comando (pasos manuales en cada base); leer las contraseñas de variables de entorno (más variables que cuidar en Railway).
 Consecuencias: el hash queda en el repositorio. Con contraseñas cortas o comunes un hash se puede adivinar, así que, antes de abrir el sistema al público, esas contraseñas se cambian por unas fuertes. Para eso falta una forma de cambiar la contraseña (PEN-14). Cambiar la migración ya aplicada no actualiza bases existentes: se hace en una migración nueva.
 Cuándo revisarla: si el repositorio se vuelve público o entra otro desarrollador.
+
+## ADR-18 Día de 24 horas, sin jornada, y horas escritas a mano
+
+- Estado: aceptada
+- Fecha: 2026-12-13
+
+Contexto: la dueña trabaja hasta las 4 de la mañana y a veces de mañana. El usuario pidió quitar el horario de 3 pm a 2 am ("siempre es posible trabajar, en cualquier hora"), quitar "Otra hora" de la lista y escribir la hora en lugar de elegirla. También pidió que el trabajador vea solo las 24 horas de un día ("no nos compliquemos").
+Decisión: toda vista del día usa el día de calendario de Lima, de 00:00 a 00:00 del día siguiente (`day_bounds`). Se retiran `courts.day_view_start` y `courts.day_view_end` (migración `5b960a25f266`). La disponibilidad entrega los 48 bloques del día y las reservas que tocan ese día o las 24 horas siguientes, para revisar cruces pasada la medianoche. Inicio cuenta las reservas que empiezan hoy y entrega los horarios libres como tramos seguidos. El formulario tiene dos campos de hora que se escriben (inicio y fin); la duración es la diferencia, y si el fin es menor que el inicio termina al día siguiente. La API sigue recibiendo `start_time` y `duration_minutes` (ADR-14).
+Alternativas: mantener la jornada con otra hora de fin (sigue habiendo un horario que el usuario no quiere); lista de horas en pasos de 30 minutos (el usuario prefirió escribir).
+Consecuencias: a la 01:00 Inicio muestra el día nuevo; la noche anterior se consulta en Alquileres. Una reserva que empieza a las 01:00 se registra con la fecha de ese día. El paso de 30 minutos lo sigue revisando la API (`INVALID_TIME_RANGE`).
+Cuándo revisarla: si la dueña necesita ver la noche anterior en Inicio.

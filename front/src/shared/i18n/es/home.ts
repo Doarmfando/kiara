@@ -1,10 +1,9 @@
 export const home = {
-  summary: 'Resumen de la jornada',
-  nextDay: 'Día siguiente',
+  summary: 'Resumen del día',
   emptyTitle: 'Aún no hay reservas',
-  emptyAction: 'Registra la primera reserva de la jornada.',
+  emptyAction: 'Registra la primera reserva del día.',
   title: 'Inicio',
-  totalsScope: 'Los cobros corresponden a las reservas de esta jornada.',
+  totalsScope: 'Los cobros corresponden a las reservas de hoy.',
   totals: 'Totales de hoy',
   count: 'Reservas',
   paidYape: 'Cobrado por Yape',
@@ -12,7 +11,7 @@ export const home = {
   balance: 'Falta cobrar',
   reservations: 'Reservas de hoy',
   empty: 'No hay reservas para hoy.',
-  freeSlots: 'Horarios disponibles',
+  freeSlots: 'Horarios libres',
   noFreeSlots: 'No quedan horarios libres hoy.',
-  freeSlotLabel: (start: string, end: string, nextDay = false) => `Reservar de ${start} a ${end}${nextDay ? " (día siguiente)" : ""}`,
+  freeSlotLabel: (start: string, end: string) => `Reservar entre ${start} y ${end}`,
 }

@@ -26,6 +26,29 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 
 - 2026-12-11: "quiero que ejecutes este repositorio local".
 
+## §11 Correcciones de diseño del front (2026-12-13)
+
+Pedido, tal como llegó (resumen; el texto completo y las capturas están en `docs/front/correcciones_mi_causita/`): "hola bro buenas noches, han pasado unos 3 dias, mi causa hizo esas mejoras q hemos pulleado, ahora corrige segun las imagenes, leelas y revisa los detallessolo por esta vez, haz un plan de correcciones de diseño porque todo es front, crea una carpeta correcciones mi_causita q sera para el front ahi guarda las fotos, y loq identificas y lo q te mando ahí ya bro? haz tu plan y una vez q estas listo comencemos me avisas para comenzar cada parte ok guapo?". Es el PEN-19.
+
+- [x] §11.0 Plan y capturas en `docs/front/correcciones_mi_causita/`. Contraseña y teléfonos tapados en las capturas.
+- [x] §11.1 Compartir reserva: sin interruptores, siempre con nombre, nunca con pago. Verificado por lint y build; sin navegador.
+- [x] §11.2 Login: un solo ojito (se esconde el ojo propio de Edge).
+- [x] §11.3 Estados como palabras de color, sin ícono ni fondo, también en Usuarios e Inicio; avisos en letra amarilla sin recuadro (decisiones 3a y 3b).
+- [x] §11.4 Marco: barra de arriba sin título repetido, barra lateral de shadcn, sin "K", "Powered by ATLAS" en el pie (decisión 4a).
+- [x] §11.5 Espacios y tamaños estilo shadcn (controles de 32 px en laptop y 44 px en celular, separaciones de 16 px).
+- [x] §11.6 Filtros: medidas, "Ver todo" para S y A, trabajador solo lo del día (de 00:00 a 23:59) con cambio en la API (BE-29); el detalle de otros días sí lo abre.
+- [x] §11.7 Adelanto en 0 permitido (no registra pago), nunca negativo.
+- [x] §11.8 Horarios a cualquier hora (sin el horario de 3 pm a 2 am, también madrugada y mañana), sin "Otra hora" y con la hora escrita. Toca la API. Pedidos: "QUITA LAS RESTRICCIONES DE 3P A 2 AM, siempre es posible trabajar, en cualquier hora Y ADEMAS Q SE PUEDA INGRESAR MEDIANTE TEXTO EN VEZ DE UN DESPLEGABLE", "puede salir en la madrugada y en la mañana el trabajo", "anotalo".
+
+Verificación de §11.2 a §11.8: 102 pruebas de la API, ruff, migración `5b960a25f266` aplicada en `kiara`, lint y build del front. Sin revisión en navegador.
+
+Pedidos para ejecutar: "DALE GO" (parte 1) y "DALE AVANZA TODO" (partes 2 a 8).
+
+- [x] §11.10 Buscador de Alquileres de ancho fijo y estados de Inicio en columnas alineadas. Pedidos, tal como llegaron: "esa barra de busqueda de cliente no rompe diseñO? y revisa esa otra cosa a ver si rompe diseño", "y ese falta cobrar? no lo sigue rompiendo?", "esta peor el filtro mira", "pero el espacio entre columnas ... no deben estar separadas dinamicamente ? equitativamente?", "ahora en alquileres" y "las cabeceras de las columnas no estan centradas respecto a sus columnas" / "en ninguna de las vistas" (con capturas). Verificado por lint y build; sin navegador.
+- [x] §11.9 Horas en 12 horas con "am" y "pm", al escribir y al mostrar. Pedidos, tal como llegaron: "las horas deben ser en el otro formato de nomueros de hasta 12" (con captura del formulario) y "seria am y pm colocar falta". Verificado por lint y build; sin navegador.
+
+Decisiones respondidas el 2026-12-13 (texto completo en el plan): quitar los íconos de los totales de Inicio; avisos amarillos solo con letras de color; barra lateral que se esconde del todo con la animación de shadcn; el día del trabajador son 24 horas; el detalle de otros días sí se abre.
+
 ## §10 Ejecución local (2026-12-11)
 
 - [x] PostgreSQL, la API y el frontend quedaron en ejecución. Se comprobó la conexión a la base y la respuesta de la aplicación por HTTP.

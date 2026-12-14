@@ -1,5 +1,4 @@
 // Dialogo de confirmacion que exige un motivo (anular reserva o pago). El foco vuelve al boton.
-import { Ban } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { t } from '@/shared/i18n'
 import { Button } from './button'
@@ -60,7 +59,6 @@ export function ReasonDialog({ trigger, title, text, target, confirm, pending, o
       }}>
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <DialogHeader>
-            <span className="mb-1 grid size-10 place-items-center rounded-lg bg-pending-surface text-pending-ink"><Ban aria-hidden="true" className="size-5" /></span>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{text}</DialogDescription>
           </DialogHeader>
@@ -75,13 +73,13 @@ export function ReasonDialog({ trigger, title, text, target, confirm, pending, o
             />
           </FormField>
           <DialogFooter>
-            <Button type="button" variant="outline" className="h-11" disabled={pending} onClick={() => {
+            <Button type="button" variant="outline" className="h-11 md:h-8" disabled={pending} onClick={() => {
               setOpen(false)
               setReason('')
             }}>
               {t.reservation.back}
             </Button>
-            <Button type="submit" variant="danger" className="h-11" disabled={pending}>
+            <Button type="submit" variant="danger" className="h-11 md:h-8" disabled={pending}>
               {confirm}
             </Button>
           </DialogFooter>

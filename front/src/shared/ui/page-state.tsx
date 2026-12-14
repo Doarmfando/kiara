@@ -36,7 +36,7 @@ export function ErrorBlock({ error, onRetry }: ErrorProps) {
     <div role="alert" className="surface flex max-w-md flex-col items-start gap-3 p-5">
       {title && <h1 className="text-2xl font-semibold">{title}</h1>}
       <p className="text-muted-foreground">{errorMessage(error)}</p>
-      <Button variant="outline" className="h-11 md:h-9" onClick={onRetry}>
+      <Button variant="outline" className="h-11 md:h-8" onClick={onRetry}>
         {t.system.retry}
       </Button>
     </div>

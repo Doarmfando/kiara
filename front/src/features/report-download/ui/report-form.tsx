@@ -61,12 +61,12 @@ export function ReportForm({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex min-h-0 flex-col">
-      <div className="flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pt-4 pb-5 sm:px-6">
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-5 sm:px-6">
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-2 text-sm font-semibold">{t.report.period}</legend>
           <div className="flex flex-wrap gap-4">
             {(['range', 'all'] as const).map((value) => (
-              <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
+              <label key={value} className="flex min-h-11 md:min-h-8 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
                 <input
                   type="radio"
                   name="report-mode"
@@ -81,14 +81,14 @@ export function ReportForm({ onDone }: { onDone: () => void }) {
           {mode === 'range' && (
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField id="report-from" label={t.report.from} error={rangeError}>
-                <Input {...fieldA11y('report-from', rangeError)} type="date" className="h-11" value={from} onChange={(e) => setFrom(e.target.value)} />
+                <Input {...fieldA11y('report-from', rangeError)} type="date" className="h-11 md:h-8" value={from} onChange={(e) => setFrom(e.target.value)} />
               </FormField>
               <FormField id="report-to" label={t.report.to}>
-                <Input id="report-to" type="date" className="h-11" value={to} onChange={(e) => setTo(e.target.value)} />
+                <Input id="report-to" type="date" className="h-11 md:h-8" value={to} onChange={(e) => setTo(e.target.value)} />
               </FormField>
             </div>
           )}
-          <div className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
+          <div className="flex min-h-11 md:min-h-8 items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
             <Checkbox
               id="report-cancelled"
               checked={includeCancelled}
@@ -102,24 +102,24 @@ export function ReportForm({ onDone }: { onDone: () => void }) {
         <fieldset className="flex flex-col gap-2 border-t pt-3">
           <legend className="mb-1 text-sm font-semibold">{t.report.columns}</legend>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="link" className="h-11 px-0" disabled={columns.isPending || columns.isError} onClick={() => setSelected(all.map((c) => c.key))}>
+            <Button type="button" variant="link" className="h-11 md:h-8 px-0" disabled={columns.isPending || columns.isError} onClick={() => setSelected(all.map((c) => c.key))}>
               {t.report.checkAll}
             </Button>
-            <Button type="button" variant="link" className="h-11 px-2" disabled={columns.isPending || columns.isError} onClick={() => setSelected(null)}>
+            <Button type="button" variant="link" className="h-11 md:h-8 px-2" disabled={columns.isPending || columns.isError} onClick={() => setSelected(null)}>
               {t.report.reset}
             </Button>
           </div>
           {columns.isPending ? (
             <LoadingBlock rows={3} />
           ) : columns.isError ? (
-            <div role="alert" className="flex flex-wrap items-center gap-2 rounded-lg bg-pending-surface px-3 py-2 text-sm text-pending-ink">
+            <div role="alert" className="flex flex-wrap items-center gap-2 text-sm font-medium text-warning">
               {t.report.columnsError}
-              <Button type="button" variant="outline" className="h-11" onClick={() => void columns.refetch()}>{t.system.retry}</Button>
+              <Button type="button" variant="outline" className="h-11 md:h-8" onClick={() => void columns.refetch()}>{t.system.retry}</Button>
             </div>
           ) : (
             <div className="grid gap-x-4 sm:grid-cols-2">
               {all.map((column) => (
-                <div key={column.key} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
+                <div key={column.key} className="flex min-h-11 md:min-h-8 items-center gap-2 rounded-lg px-2 text-sm hover:bg-accent">
                   <Checkbox
                     id={`column-${column.key}`}
                     checked={chosen.includes(column.key)}
@@ -140,7 +140,7 @@ export function ReportForm({ onDone }: { onDone: () => void }) {
           <p className="mb-0.5 text-sm font-semibold text-foreground">{t.report.selected(chosen.length)}</p>
           {!rangeError && !columns.isError && <p>{t.report.summary(range, includeCancelled)}</p>}
         </div>
-        <Button type="button" className="h-11" disabled={downloading || columns.isError || chosen.length === 0 || Boolean(rangeError)} onClick={download}>
+        <Button type="button" className="h-11 md:h-8" disabled={downloading || columns.isError || chosen.length === 0 || Boolean(rangeError)} onClick={download}>
           <Download aria-hidden="true" />{downloading ? t.report.downloading : t.report.download}
         </Button>
       </div>

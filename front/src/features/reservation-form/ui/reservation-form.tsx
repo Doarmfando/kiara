@@ -1,18 +1,27 @@
-// Formulario de reserva para crear o editar: horario libre, cliente, monto sugerido, adelanto y
-// notas (SPEC-14). El monto se recalcula con la tarifa hasta que la usuaria lo edita a mano.
+// Formulario de reserva para crear o editar: horas escritas a mano, cliente, monto sugerido,
+// adelanto y notas (SPEC-14, ADR-18). El monto sigue a la tarifa hasta que la usuaria lo edita.
 import { UserRound } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useAvailability, type ReservationDetail } from '@/entities/reservation'
 import { ApiError, errorMessage } from '@/shared/api'
 import { t } from '@/shared/i18n'
-import { suggestedPrice } from '@/shared/lib/money'
+import { formatClockRange } from '@/shared/lib/dates'
+import { suggestedPrice, toCents } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/button'
 import { useSaveReservation } from '../api/mutations'
-import { schema, startOf, type FormValues } from '../model/form'
-import { anyTimeOptions, endOptions, journeyStartOptions, OTHER, type StartOption } from '../model/time-options'
+import { schema, TIME_PATTERN, type FormValues } from '../model/form'
+import {
+  addMinutes,
+  durationBetween,
+  endsNextDay,
+  FALLBACK_MINUTES,
+  findConflict,
+  onStep,
+  takenOnDay,
+} from '../model/time-options'
 import { CustomerField } from './customer-field'
 import { ExtraFields } from './extra-fields'
 import { ReservationSummary } from './reservation-summary'
@@ -29,13 +38,13 @@ export function ReservationForm({ initial, defaultDate, defaultStart, onSaved }:
   const excludeId = initial?.id
   const save = useSaveReservation(excludeId)
   const [priceEdited, setPriceEdited] = useState(Boolean(initial))
+  const firstStart = initial?.start_time ?? defaultStart ?? ''
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       date: initial?.date ?? defaultDate,
-      start: '',
-      otherTime: '',
-      duration: initial?.duration_minutes ?? 0,
+      start: firstStart,
+      end: initial?.end_time ?? (firstStart ? addMinutes(firstStart, FALLBACK_MINUTES) : ''),
       customerMode: 'existing',
       customerId: initial?.customer.id ?? null,
       customerLabel: initial ? `${initial.customer.full_name} · ${initial.customer.phone}` : '',
@@ -48,70 +57,67 @@ export function ReservationForm({ initial, defaultDate, defaultStart, onSaved }:
     },
   })
 
-  const [date, start, otherTime, duration] = useWatch({
-    control: form.control,
-    name: ['date', 'start', 'otherTime', 'duration'],
-  })
+  const [date, start, end] = useWatch({ control: form.control, name: ['date', 'start', 'end'] })
+  const duration = durationBetween(start, end)
   const availability = useAvailability(date)
-  const data = availability.data
-  const journey = useMemo(() => (data ? journeyStartOptions(data, excludeId) : []), [data, excludeId])
-  const anyTime = useMemo(() => (data ? anyTimeOptions(data, excludeId) : []), [data, excludeId])
-  const current: StartOption | undefined =
-    start === OTHER ? anyTime.find((o) => o.value === otherTime) : journey.find((o) => o.value === start)
-  const ends = current && data ? endOptions(current.time, current.maxFree, data.slot_minutes) : []
-  const rate = data?.hourly_rate ?? '0'
+  const data = availability.data?.date === date ? availability.data : undefined
+  const rate = data?.hourly_rate
+  const taken = useMemo(() => (data ? takenOnDay(data, excludeId) : []), [data, excludeId])
+  const conflict = data && duration > 0 ? findConflict(data, date, start, duration, excludeId) : undefined
 
-  const setDuration = (minutes: number, keepPrice = priceEdited) => {
-    form.setValue('duration', minutes, { shouldValidate: minutes > 0 })
-    if (!keepPrice && minutes > 0) form.setValue('price', suggestedPrice(rate, minutes), { shouldValidate: true })
-  }
-  const pickStart = (option: StartOption | undefined) => {
-    if (!option || !data) return setDuration(0)
-    const wanted = initial && duration ? duration : data.default_duration_minutes
-    setDuration(Math.min(wanted, option.maxFree - (option.maxFree % data.slot_minutes)))
-  }
-
-  // Al llegar la disponibilidad por primera vez, elige la hora pedida (?start o la reserva editada).
-  const resolved = useRef(false)
+  // El monto sigue a la tarifa por la duracion elegida, salvo que se haya escrito a mano.
   useEffect(() => {
-    if (!data || resolved.current || data.date !== form.getValues('date')) return
-    resolved.current = true
-    const wanted = initial ? initial.start_time : defaultStart
-    if (!wanted) return
-    const slot = journey.find((o) => o.date === (initial?.date ?? data.date) && o.time === wanted)
-    const other = anyTime.find((o) => o.time === wanted)
-    if (slot) form.setValue('start', slot.value)
-    else if (other) {
-      form.setValue('start', OTHER)
-      form.setValue('otherTime', other.value)
-    } else toast.warning(t.reservation.startTaken)
-    const option = slot ?? other
-    if (!initial && option) {
-      const minutes = Math.min(data.default_duration_minutes, option.maxFree - (option.maxFree % data.slot_minutes))
-      form.setValue('duration', minutes)
-      form.setValue('price', suggestedPrice(data.hourly_rate, minutes))
+    if (priceEdited || !rate || duration <= 0) return
+    form.setValue('price', suggestedPrice(rate, duration), { shouldValidate: true })
+  }, [priceEdited, rate, duration, form])
+
+  const revalidate = () => form.formState.isSubmitted
+  const setStart = (time: string) => {
+    // Al mover el inicio se conserva la duracion que ya tenia (o la de la cancha si no habia).
+    const kept = durationBetween(form.getValues('start'), form.getValues('end'))
+    form.setValue('start', time, { shouldValidate: revalidate() })
+    if (TIME_PATTERN.test(time)) {
+      const minutes = kept || (data?.default_duration_minutes ?? FALLBACK_MINUTES)
+      form.setValue('end', addMinutes(time, minutes), { shouldValidate: revalidate() })
     }
-  }, [data, journey, anyTime, initial, defaultStart, form])
+  }
 
   const submit = form.handleSubmit((values) => {
-    const when = startOf(values)
-    if (!when) return
+    const minutes = durationBetween(values.start, values.end)
+    if (data && data.date === values.date) {
+      if (!onStep(values.start, data.slot_minutes)) {
+        form.setError('start', { message: t.reservation.timeStep }, { shouldFocus: true })
+        return
+      }
+      if (!onStep(values.end, data.slot_minutes)) {
+        form.setError('end', { message: t.reservation.timeStep }, { shouldFocus: true })
+        return
+      }
+      const clash = findConflict(data, values.date, values.start, minutes, excludeId)
+      if (clash) {
+        form.setError(
+          'end',
+          { message: t.reservation.conflict(formatClockRange(clash.start_time, clash.end_time), clash.customer_name) },
+          { shouldFocus: true },
+        )
+        return
+      }
+    }
     const phone = values.newPhone.replace(/[\s-]/g, '')
+    // Un adelanto vacio o de 0 no se registra como pago.
+    const advance = values.advanceAmount && toCents(values.advanceAmount) > 0 ? values.advanceAmount : ''
     save.mutate(
       {
         customer:
           values.customerMode === 'new'
             ? { new: { full_name: values.newName.trim(), phone } }
             : { id: values.customerId ?? 0 },
-        date: when.date,
-        start_time: when.time,
-        duration_minutes: values.duration,
+        date: values.date,
+        start_time: values.start,
+        duration_minutes: minutes,
         price: values.price.trim(),
         notes: values.notes.trim() || null,
-        initial_payment:
-          !initial && values.advanceAmount
-            ? { amount: values.advanceAmount, method: values.advanceMethod }
-            : undefined,
+        initial_payment: !initial && advance ? { amount: advance, method: values.advanceMethod } : undefined,
       },
       {
         onSuccess: (saved) => {
@@ -135,32 +141,20 @@ export function ReservationForm({ initial, defaultDate, defaultStart, onSaved }:
   })
 
   return (
-    <form onSubmit={submit} noValidate className="grid max-w-[70rem] min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] @4xl:grid-rows-[auto_1fr] @4xl:gap-4">
+    <form onSubmit={submit} noValidate className="grid max-w-[70rem] min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] @4xl:grid-rows-[auto_1fr]">
       <div className="grid min-w-0 gap-4 @4xl:row-span-2">
         <TimeFields
           form={form}
           loading={availability.isFetching && !data}
           failed={availability.isError}
           onRetry={() => void availability.refetch()}
-          journey={journey}
-          anyTime={anyTime}
-          ends={ends}
-          onDate={(date) => {
-            form.setValue('date', date, { shouldValidate: true })
-            form.setValue('start', '')
-            form.setValue('otherTime', '')
-            setDuration(0)
-          }}
-          onStart={(value) => {
-            form.setValue('start', value, { shouldValidate: true })
-            form.setValue('otherTime', '')
-            pickStart(journey.find((o) => o.value === value))
-          }}
-          onOtherTime={(time) => {
-            form.setValue('otherTime', time, { shouldValidate: true })
-            pickStart(anyTime.find((o) => o.value === time))
-          }}
-          onDuration={(minutes) => setDuration(minutes)}
+          duration={duration}
+          nextDay={endsNextDay(start, end)}
+          conflict={conflict}
+          taken={taken}
+          onDate={(value) => form.setValue('date', value, { shouldValidate: true })}
+          onStart={setStart}
+          onEnd={(value) => form.setValue('end', value, { shouldValidate: revalidate() })}
         />
         <section className="field-section space-y-4">
           <h2 className="flex items-center gap-2 text-base font-semibold"><UserRound className="size-4 text-primary" aria-hidden="true" />{t.customer.label}</h2>
@@ -169,14 +163,14 @@ export function ReservationForm({ initial, defaultDate, defaultStart, onSaved }:
         <ExtraFields
           form={form}
           isNew={!initial}
-          suggested={duration > 0 ? suggestedPrice(rate, duration) : null}
+          suggested={rate && duration > 0 ? suggestedPrice(rate, duration) : null}
           priceEdited={priceEdited}
           onPriceEdited={setPriceEdited}
         />
       </div>
-      <ReservationSummary control={form.control} start={current} end={ends.find((option) => option.minutes === duration)?.label} paid={initial?.paid_amount} />
+      <ReservationSummary control={form.control} paid={initial?.paid_amount} />
       <div className="surface sticky bottom-0 z-10 flex justify-end p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3 @4xl:static @4xl:col-start-2 @4xl:row-start-2">
-        <Button type="submit" className="h-11 w-full px-5 sm:w-auto" disabled={save.isPending}>
+        <Button type="submit" className="h-11 w-full px-5 sm:w-auto md:h-8" disabled={save.isPending}>
           {save.isPending ? t.reservation.saving : initial ? t.reservation.saveChanges : t.reservation.save}
         </Button>
       </div>

@@ -1,7 +1,8 @@
 # SPEC-11 Marco, sesión y guardas
 
 Estado: implementada el 2026-12-10, verificada solo por compilación (`pnpm lint`, `pnpm build`); falta revisarla en navegador. Pendiente dentro de esta spec: la pantalla "Sin acceso" y la guarda por rol llegan con la primera ruta restringida (`/users`, PEN-14). El menú tiene hoy solo "Inicio"; cada pantalla agrega su entrada en `widgets/app-shell/config/nav-items.ts`. La barra superior en móvil muestra el nombre de la app, no el título de cada página.
-Relacionadas: RQ-01, RQ-02, RQ-16, PEN-08, ADR-07, ADR-11.
+Relacionadas: RQ-01, RQ-02, RQ-16, PEN-08, PEN-19, ADR-07, ADR-11.
+Cambiada el 2026-12-13 (PEN-19 parte 4): barra lateral de shadcn sin cambios de forma, sin título en la barra de arriba, sin avatar y con "Powered by ATLAS" en el pie.
 Slices: `app/`, `widgets/app-shell`, `entities/session`, `features/auth` (logout), `shared/api`.
 
 ## Objetivo
@@ -25,8 +26,10 @@ Todas salvo `/login`. Sin sesión: `/login?next=...`. Rol sin permiso: pantalla 
 
 ## Escritorio y móvil
 
-- Escritorio (`md:` y más): barra lateral con el logo de Atlas, Inicio, Alquileres y, para S y A, Usuarios; nombre y rol del usuario abajo con salir. Se oculta y se vuelve a mostrar con el botón de menú de la barra superior (o Ctrl+B). Al recargar vuelve a mostrarse.
-- Móvil: barra superior con título de la página y botón de menú (ícono con `aria-label`) que abre un `Sheet` con lo mismo.
+- Escritorio (`md:` y más): barra lateral de shadcn (`offcanvas`, 16rem) con el logo y el nombre del negocio arriba, Inicio, Alquileres y, para S y A, Usuarios; nombre y rol del usuario abajo con "Salir", sin avatar. Se oculta y se vuelve a mostrar con la animación de shadcn, con el botón de menú de la barra superior (o Ctrl+B). Al recargar vuelve a mostrarse.
+- La barra superior solo lleva el botón de menú (y en móvil el logo y el nombre del negocio). El título de cada pantalla va una sola vez, en la propia pantalla; la pestaña del navegador sí lo lleva.
+- Pie de página en todas las pantallas con sesión: "Powered by ATLAS", centrado.
+- Móvil (menos de 768 px): el mismo botón de menú (44 px) abre un `Sheet` con lo mismo.
 
 ## Textos
 

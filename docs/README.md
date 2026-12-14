@@ -57,3 +57,4 @@ Un ID no se reutiliza ni se renumera; lo retirado se marca como retirado.
 - `front/tecnologias/README.md`: stack del frontend con versiones.
 - `front/calidad/fallos-y-trampas.md`: trampas del frontend (B-01 a B-20).
 - `front/calidad/patrones-de-solucion.md`: método, terminado, recetas (P-01+) y recorridos (E2E).
+- `front/correcciones_mi_causita/`: plan de correcciones de diseño del 2026-12-13 (PEN-19), con el pedido y las capturas.

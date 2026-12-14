@@ -13,7 +13,7 @@ export function VoidPayment({ reservationId, paymentId, target }: Props) {
   return (
     <ReasonDialog
       trigger={
-        <Button variant="ghost" className="h-11 text-destructive not-disabled:hover:text-destructive">
+        <Button variant="ghost" className="h-11 md:h-8 text-destructive not-disabled:hover:text-destructive">
           {t.payment.void}
         </Button>
       }

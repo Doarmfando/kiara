@@ -1,11 +1,11 @@
-"""Disponibilidad de una fecha: bloques de la jornada y reservas del dia (SPEC-04, ADR-16)."""
+"""Disponibilidad de una fecha: bloques del dia completo y reservas cercanas (SPEC-04, ADR-18)."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.core.timezone import local_datetime, to_local
-from app.modules.courts.service import get_active_court, journey_bounds
+from app.core.timezone import day_bounds, to_local
+from app.modules.courts.service import get_active_court
 from app.modules.reservations.schemas import (
     AvailabilityOut,
     DayReservationOut,
@@ -27,20 +27,17 @@ def get_availability(
     db: Session, court_id: int | None, day: date, now: datetime
 ) -> AvailabilityOut:
     court = get_active_court(db, court_id)
-    journey_start, journey_end = journey_bounds(court, day)
-    day_start = local_datetime(day, time())
-    day_end = local_datetime(day + timedelta(days=1), time())
-    window_start = min(journey_start, day_start)
-    window_end = max(journey_end, day_end)
+    day_start, day_end = day_bounds(day)
 
-    # Se mira mas alla del final para saber cuanto tiempo libre queda en los ultimos bloques.
+    # Se mira hasta 24 horas despues del final del dia: asi se sabe cuanto tiempo libre queda en
+    # los ultimos bloques y el formulario puede revisar una reserva que pasa la medianoche.
     lookahead = timedelta(minutes=MAX_DURATION_MINUTES)
-    rows = active_reservations_between(db, court.id, window_start, window_end + lookahead)
+    rows = active_reservations_between(db, court.id, day_start, day_end + lookahead)
 
     step = timedelta(minutes=court.slot_minutes)
     slots: list[SlotOut] = []
-    start = journey_start
-    while start < journey_end:
+    start = day_start
+    while start < day_end:
         end = start + step
         busy = next(((r, p) for r, p in rows if r.starts_at < end and r.ends_at > start), None)
         if busy is None:
@@ -82,7 +79,6 @@ def get_availability(
             ends_at=to_local(r.ends_at),
         )
         for r, paid in rows
-        if r.starts_at < window_end and r.ends_at > window_start
     ]
     return AvailabilityOut(
         date=day,
@@ -90,8 +86,6 @@ def get_availability(
         slot_minutes=court.slot_minutes,
         default_duration_minutes=court.default_duration_minutes,
         hourly_rate=court.hourly_rate,
-        day_view_start=court.day_view_start,
-        day_view_end=court.day_view_end,
         slots=slots,
         reservations=reservations,
     )

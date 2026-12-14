@@ -95,8 +95,8 @@ def test_requires_session(client: TestClient) -> None:
     assert client.get("/api/courts").status_code == 401
 
 
-def test_courts_include_rate_and_journey(as_staff: TestClient) -> None:
-    """SPEC-08 CA-01."""
+def test_courts_include_rate(as_staff: TestClient) -> None:
+    """SPEC-08 CA-01. Sin horario de atencion (ADR-18)."""
     courts = as_staff.get("/api/courts").json()
     assert courts == [
         {
@@ -106,7 +106,5 @@ def test_courts_include_rate_and_journey(as_staff: TestClient) -> None:
             "slot_minutes": 30,
             "min_duration_minutes": 30,
             "default_duration_minutes": 60,
-            "day_view_start": "15:00",
-            "day_view_end": "02:00",
         }
     ]

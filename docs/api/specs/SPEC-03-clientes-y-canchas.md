@@ -19,7 +19,7 @@ Cualquier usuario con sesión registra y busca clientes para usarlos en reservas
 - `GET /api/customers?q&page&page_size`: lista `{id, full_name, phone, notes}` ordenada por nombre. S, A, T.
 - `POST /api/customers`: `{full_name, phone, notes?}`. 201. Errores 400, 409 `PHONE_TAKEN` (con `details.customer_id`). S, A, T.
 - `PATCH /api/customers/{id}`: `{full_name?, phone?, notes?}`. 200. Errores 400, 404, 409 `PHONE_TAKEN`. S, A, T.
-- `GET /api/courts`: `[{id, name, hourly_rate, slot_minutes, min_duration_minutes, default_duration_minutes, day_view_start, day_view_end}]` activas. S, A, T.
+- `GET /api/courts`: `[{id, name, hourly_rate, slot_minutes, min_duration_minutes, default_duration_minutes}]` activas. S, A, T. Sin horario de la cancha desde el 2026-12-13 (ADR-18).
 
 ## Criterios de aceptación
 

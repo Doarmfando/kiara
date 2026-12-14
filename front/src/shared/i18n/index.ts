@@ -9,6 +9,7 @@ import { report } from './es/report'
 import { reservation } from './es/reservation'
 import { shareReservation } from './es/share-reservation'
 import { system } from './es/system'
+import { time } from './es/time'
 import { user } from './es/user'
 
 export const t = {
@@ -23,5 +24,6 @@ export const t = {
   reservation,
   shareReservation,
   system,
+  time,
   user,
 }

@@ -46,13 +46,13 @@ export function AddPaymentForm({ reservation }: Props) {
         <FormField id="payment-amount" label={t.payment.amount} error={error}>
           <MoneyInput
             {...fieldA11y('payment-amount', error)}
-            className="mt-1 h-11"
+            className="mt-1 h-11 md:h-8"
             {...form.register('amount')}
           />
         </FormField>
         <PaymentMethodPicker field={form.register('method')} />
       </div>
-      <Button type="submit" className="h-11 w-full" disabled={add.isPending}>
+      <Button type="submit" className="h-11 md:h-8 w-full" disabled={add.isPending}>
         {add.isPending ? t.payment.saving : t.payment.register}
       </Button>
     </form>

@@ -82,6 +82,11 @@ SPEC-07 en la API y SPEC-16 en el front.
 
 Retirado el 2026-12-10: la tarifa es fija (40 soles por hora) y va en la migración inicial; no se gestiona en el sistema (DA-05, DA-20, ADR-15).
 
+### PEN-19 Correcciones de diseño de la revisión del 2026-12-13
+
+Prioridad: alta. Estado: hecho el 2026-12-13 (las 8 partes), verificado con pruebas de la API, lint y build; falta revisarlo en navegador.
+Plan, pedido y capturas en `docs/front/correcciones_mi_causita/README.md`. Casi todo es del front. La parte 6 (listado del trabajador limitado al día, BE-29) y la parte 8 (horarios a cualquier hora, ADR-18 en lugar de ADR-16) cambiaron también la API. Tarea §11.
+
 ### PEN-16 Pruebas del frontend
 
 Prioridad: baja. Estado: pendiente.

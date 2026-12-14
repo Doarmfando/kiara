@@ -19,8 +19,9 @@ Texto completo en `ADR.md`.
 - ADR-13 Tarifas en tabla propia; el monto sugerido no es obligatorio. Reemplazada por ADR-15.
 - ADR-14 Reservas por hora de inicio y duración, sin horario de atención obligatorio. Aceptada.
 - ADR-15 Tarifa única en la cancha; el formulario propone el monto. Aceptada.
-- ADR-16 Jornada de la tarde a la madrugada para las vistas del día. Aceptada.
+- ADR-16 Jornada de la tarde a la madrugada para las vistas del día. Reemplazada por ADR-18.
 - ADR-17 Usuarios iniciales en una migración de datos, solo con hash. Aceptada.
+- ADR-18 Día de 24 horas, sin jornada, y horas escritas a mano. Aceptada.
 
 ## Decisiones abiertas (DA)
 
@@ -44,5 +45,5 @@ Cada una tiene un valor por defecto para no frenar el trabajo; se usa hasta que 
 - DA-16 Pruebas del frontend: Vitest con Testing Library y Playwright para recorridos. Propuesto, sin instalar.
 - DA-17 Linter de FSD (Steiger). Propuesto, sin instalar; mientras tanto, búsquedas con `rg`.
 - DA-18 Dominio propio. Opcional; el diseño de ADR-07 funciona con el dominio de Railway.
-- DA-19 Resuelta el 2026-12-10: por defecto desde las 15:00 hasta la madrugada (se toma 02:00); casi no se trabaja en la mañana, pero se puede reservar a cualquier hora (ADR-16). Si "madrugada" debe ser otra hora, se cambia en `courts.day_view_end`.
+- DA-19 Resuelta el 2026-12-10 y cambiada el 2026-12-13: no hay horario. Se trabaja a cualquier hora, hasta las 4 de la mañana y también de mañana; las vistas del día usan el día de calendario completo (ADR-18). Se retiró `courts.day_view_end`.
 - DA-20 Resuelta el 2026-12-10: no se gestionan tarifas en el sistema. Si cambia, la dueña avisa y los desarrolladores actualizan `courts.hourly_rate`.

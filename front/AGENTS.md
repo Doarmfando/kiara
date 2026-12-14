@@ -2,7 +2,7 @@
 
 Interfaz web para registrar alquileres de una cancha de grass: Inicio del día, Alquileres (reservas y pagos), Gestión de usuarios y reporte Excel. Para administrador, trabajador y superadmin, en celular y laptop.
 
-Estado al 2026-12-10: todas las pantallas de las specs (Inicio, Alquileres con formulario, detalle y pagos, Usuarios, reporte Excel), guarda por rol y "Sin acceso" (PEN-08, PEN-09, PEN-12 a PEN-15). Lint y build sin errores. Sin revisar en navegador.
+Estado al 2026-12-13: todas las pantallas de las specs (Inicio, Alquileres con formulario, detalle y pagos, Usuarios, reporte Excel), guarda por rol y "Sin acceso" (PEN-08, PEN-09, PEN-12 a PEN-15), y las correcciones de diseño de PEN-19 (barra lateral de shadcn, estados como palabras de color, horas escritas, "Ver todo"). Lint y build sin errores. Sin revisar en navegador.
 
 ## Al empezar
 

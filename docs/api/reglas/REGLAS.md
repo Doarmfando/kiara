@@ -33,7 +33,8 @@ Una regla con ID se cambia primero aquí y después en el código. Generales en 
 - BE-20 Ninguna reserva activa se cruza con otra de la misma cancha (ADR-08). El servicio consulta antes y la base lo garantiza.
 - BE-21 Una reserva empieza en un múltiplo de `slot_minutes` (30) y dura un múltiplo de `slot_minutes`, como mínimo `min_duration_minutes` (30). No hay horario de atención obligatorio y puede pasar de medianoche (ADR-14).
 - BE-27 El backend no impone precio: guarda el `price` que envía el usuario (mayor o igual a 0). La sugerencia `hourly_rate × minutos / 60` la calcula el formulario con el `hourly_rate` de la cancha (ADR-15).
-- BE-28 "Hoy" en las vistas del día es la jornada en curso de la cancha (ADR-16): de 00:00 a antes de `day_view_end`, sigue siendo la jornada del día anterior.
+- BE-28 "Hoy" en las vistas del día es el día de calendario de Lima, de 00:00 a 00:00 del día siguiente (`day_bounds`, ADR-18). Cambiado el 2026-12-13: ya no hay jornada.
+- BE-29 El listado de reservas del trabajador es siempre el de hoy: la API ignora sus fechas y `all_dates`. Superadmin y administrador eligen fechas o piden `all_dates=true` para ver todas. El detalle de una reserva de otro día sigue abierto para todos.
 - BE-22 Una reserva anulada no se edita ni recibe pagos (`RESERVATION_NOT_EDITABLE`).
 - BE-23 La suma de pagos no anulados no supera el precio (`PAYMENT_EXCEEDS_BALANCE`). Bajar el precio por debajo de lo pagado también es 409.
 - BE-24 El trabajador no gestiona usuarios ni descarga reportes (403).

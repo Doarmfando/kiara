@@ -12,7 +12,7 @@ export function NotFoundPage() {
       <div className="surface flex max-w-sm flex-col items-start gap-4 p-6 sm:p-8">
         <h1 className="text-2xl font-semibold">{t.system.notFoundTitle}</h1>
         <p className="text-muted-foreground">{t.system.notFoundText}</p>
-        <Button asChild className="h-11 md:h-9">
+        <Button asChild className="h-11 md:h-8">
           <Link to={ROUTES.home}>{t.system.goHome}</Link>
         </Button>
       </div>

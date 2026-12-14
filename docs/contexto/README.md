@@ -41,7 +41,7 @@ Todos decididos; ninguno implementado.
 - RQ-15 Base de datos relacional y normalizada (PostgreSQL), lista para más de una cancha.
 - RQ-16 Funciona bien en celular (desde 360 px) y en laptop.
 - RQ-17 Al registrar o reprogramar, el formulario propone el monto con la tarifa de 40 soles por hora; es solo una recomendación y siempre se puede editar (DA-05, ADR-15).
-- RQ-19 Las vistas del día trabajan por jornada, de 15:00 a la madrugada (02:00): de madrugada se sigue viendo la noche en curso. Se puede reservar a cualquier hora (DA-19, ADR-16).
+- RQ-19 Se trabaja a cualquier hora, hasta las 4 de la mañana y también de mañana. Las vistas del día usan el día de calendario completo, de 00:00 a 00:00 (DA-19, ADR-18; antes había una jornada de 15:00 a 02:00, ADR-16).
 - RQ-18 El trabajador usa principalmente el CRUD de alquileres para hacer seguimiento; ve los totales solo del día actual (no acumulados), no descarga Excel ni crea usuarios (DA-01, DA-11).
 
 ## Límites

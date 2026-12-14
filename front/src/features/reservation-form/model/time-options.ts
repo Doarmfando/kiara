@@ -1,78 +1,60 @@
-// Horas de inicio y de fin que ofrece el formulario, sin cruces (SPEC-14 CA-01, CA-11, CA-13).
-import type { Availability } from '@/entities/reservation'
-import { limaEpoch, minutesToTime, timeToMinutes } from '@/shared/lib/dates'
-import { t } from '@/shared/i18n'
+// Horas escritas a mano: duracion, cruces y lo ya reservado en el dia (SPEC-14, ADR-18).
+import type { Availability, DayReservation } from '@/entities/reservation'
+import { addDays, limaEpoch, minutesToTime, timeToMinutes } from '@/shared/lib/dates'
+import { TIME_PATTERN } from './form'
 
-export const OTHER = 'other'
-// Tope practico de duracion que ofrece la lista de horas de fin.
-const MAX_MINUTES = 12 * 60
+// Duracion inicial mientras llega la de la cancha (la API devuelve default_duration_minutes).
+export const FALLBACK_MINUTES = 60
 
-export type StartOption = { value: string; date: string; time: string; label: string; maxFree: number }
+/** Minutos de inicio a fin; si el fin es menor, termina al dia siguiente. 0 si falta una hora. */
+export function durationBetween(start: string, end: string): number {
+  if (!TIME_PATTERN.test(start) || !TIME_PATTERN.test(end) || start === end) return 0
+  const diff = timeToMinutes(end) - timeToMinutes(start)
+  return diff > 0 ? diff : diff + 1440
+}
 
-/** Minutos libres desde una fecha y hora hasta la siguiente reserva (sin contar `excludeId`). */
-export function freeMinutesFrom(
+/** True si la hora de fin cae al dia siguiente de la fecha elegida. */
+export function endsNextDay(start: string, end: string): boolean {
+  return durationBetween(start, end) > 0 && timeToMinutes(end) <= timeToMinutes(start)
+}
+
+export function addMinutes(time: string, minutes: number): string {
+  return minutesToTime(timeToMinutes(time) + minutes)
+}
+
+/** True si la hora cae en el paso de la cancha (19:00, 19:30...). */
+export function onStep(time: string, step: number): boolean {
+  return timeToMinutes(time) % step === 0
+}
+
+/** La reserva que se cruza con el horario elegido, sin contar la que se esta editando. */
+export function findConflict(
   availability: Availability,
   date: string,
-  time: string,
+  start: string,
+  minutes: number,
   excludeId?: number,
-): number {
-  const start = limaEpoch(date, time)
-  let limit = MAX_MINUTES
-  for (const reservation of availability.reservations) {
-    if (reservation.id === excludeId) continue
-    const begins = Date.parse(reservation.starts_at)
-    const ends = Date.parse(reservation.ends_at)
-    if (begins <= start && ends > start) return 0
-    if (begins >= start) limit = Math.min(limit, (begins - start) / 60_000)
-  }
-  return Math.floor(limit)
+): DayReservation | undefined {
+  const begin = limaEpoch(date, start)
+  const finish = begin + minutes * 60_000
+  return availability.reservations.find(
+    (reservation) =>
+      reservation.id !== excludeId &&
+      Date.parse(reservation.starts_at) < finish &&
+      Date.parse(reservation.ends_at) > begin,
+  )
 }
 
-/** Bloques libres de la jornada (los de la propia reserva cuentan como libres al editar). */
-export function journeyStartOptions(availability: Availability, excludeId?: number): StartOption[] {
-  return availability.slots
-    .filter((slot) => slot.is_free || slot.reservation?.id === excludeId)
-    .map((slot) => {
-      let maxFree = freeMinutesFrom(availability, slot.date, slot.start_time, excludeId)
-      if (slot.is_free && excludeId === undefined) maxFree = Math.min(maxFree, slot.max_free_minutes)
-      const late = slot.date !== availability.date
-      return {
-        value: `${slot.date}|${slot.start_time}`,
-        date: slot.date,
-        time: slot.start_time,
-        label: late ? `${slot.start_time} ${t.reservation.lateNight}` : slot.start_time,
-        maxFree,
-      }
-    })
-    .filter((option) => option.maxFree >= availability.slot_minutes)
-}
-
-/** "Otra hora": cualquier hora libre del dia de calendario (ADR-16, CA-14). */
-export function anyTimeOptions(availability: Availability, excludeId?: number): StartOption[] {
-  const step = availability.slot_minutes
-  const options: StartOption[] = []
-  for (let minutes = 0; minutes < 1440; minutes += step) {
-    const time = minutesToTime(minutes)
-    const maxFree = freeMinutesFrom(availability, availability.date, time, excludeId)
-    if (maxFree >= step) {
-      options.push({ value: time, date: availability.date, time, label: time, maxFree })
-    }
-  }
-  return options
-}
-
-export type EndOption = { minutes: number; label: string }
-
-/** Horas de fin en pasos de `step`, sin pasar de `maxFree` (CA-09, CA-11). */
-export function endOptions(startTime: string, maxFree: number, step: number): EndOption[] {
-  const options: EndOption[] = []
-  const begin = timeToMinutes(startTime)
-  for (let minutes = step; minutes <= Math.min(maxFree, MAX_MINUTES); minutes += step) {
-    const nextDay = begin + minutes >= 1440 ? ` ${t.reservation.nextDay}` : ''
-    options.push({
-      minutes,
-      label: `${minutesToTime(begin + minutes)}${nextDay} · ${t.reservation.duration(minutes)}`,
-    })
-  }
-  return options
+/** Reservas que ocupan alguna parte del dia consultado, en orden de hora. */
+export function takenOnDay(availability: Availability, excludeId?: number): DayReservation[] {
+  const dayStart = limaEpoch(availability.date, '00:00')
+  const dayEnd = limaEpoch(addDays(availability.date, 1), '00:00')
+  return availability.reservations
+    .filter(
+      (reservation) =>
+        reservation.id !== excludeId &&
+        Date.parse(reservation.starts_at) < dayEnd &&
+        Date.parse(reservation.ends_at) > dayStart,
+    )
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
 }

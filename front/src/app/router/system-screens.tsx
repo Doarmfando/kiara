@@ -23,7 +23,7 @@ export function ErrorScreen({ title, message, onRetry }: ErrorScreenProps) {
       <div role="alert" className="flex max-w-sm flex-col items-start gap-4">
         <h1 className="text-2xl font-semibold">{title ?? t.system.errorTitle}</h1>
         <p className="text-muted-foreground">{message ?? t.system.errorText}</p>
-        <Button className="h-11 md:h-9" onClick={onRetry}>
+        <Button className="h-11 md:h-8" onClick={onRetry}>
           {t.system.retry}
         </Button>
       </div>

@@ -1,3 +1,10 @@
+/** "1 h 30 min". */
+function durationText(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return [hours ? `${hours} h` : '', rest ? `${rest} min` : ''].filter(Boolean).join(' ')
+}
+
 export const reservation = {
   listTitle: 'Alquileres',
   newTitle: 'Nueva reserva',
@@ -15,7 +22,6 @@ export const reservation = {
   emptyTitle: 'No hay reservas para este periodo',
   filteredTitle: 'Sin coincidencias',
   dayOffset: (days: number) => `(+${days} ${days === 1 ? 'día' : 'días'})`,
-  timeUnavailable: 'Elige una hora de inicio para ver las horas de fin.',
   availabilityError: 'No se pudo consultar la disponibilidad.',
   schedule: 'Fecha y horario',
   paymentInfo: 'Información de pago',
@@ -28,6 +34,8 @@ export const reservation = {
   filters: 'Filtros',
   from: 'Desde',
   to: 'Hasta',
+  allDates: 'Ver todo',
+  todayOnly: 'Reservas de hoy.',
   search: 'Buscar cliente o teléfono',
   statusFilter: 'Estado',
   paymentFilter: 'Pago',
@@ -69,13 +77,16 @@ export const reservation = {
   date: 'Fecha',
   startTime: 'Hora de inicio',
   endTime: 'Hora de fin',
-  chooseStart: 'Elige la hora de inicio',
-  otherTime: 'Otra hora',
-  otherTimeLabel: 'Hora (cualquier momento del día)',
-  lateNight: '(madrugada)',
+  chooseStart: 'Escribe la hora de inicio.',
+  chooseEnd: 'Escribe la hora de fin.',
+  sameTime: 'La hora de fin no puede ser igual a la de inicio.',
+  timeStep: 'Usa horas en punto o y media, por ejemplo 7:00 o 7:30.',
+  conflict: (range: string, name: string) => `Se cruza con la reserva de ${name} (${range}).`,
+  endHint: (minutes: number, nextDay: boolean) =>
+    `${durationText(minutes)}${nextDay ? ' · termina al día siguiente' : ''}`,
   nextDay: '(día siguiente)',
-  noFreeSlots: 'No quedan horarios libres en esta fecha. Usa "Otra hora" o elige otra fecha.',
-  startTaken: 'La hora elegida ya no está libre. Elige otra.',
+  takenTitle: 'Ya reservado este día',
+  takenEmpty: 'Todavía no hay reservas este día.',
   priceLabel: 'Monto total en soles',
   rateHint: (amount: string) => `Tarifa: ${amount}`,
   useRate: 'Usar tarifa',
@@ -100,9 +111,5 @@ export const reservation = {
   cancelled: 'Reserva anulada',
   reasonRequired: 'Escribe un motivo de al menos 3 letras.',
   close: 'Cerrar',
-  duration: (minutes: number) => {
-    const hours = Math.floor(minutes / 60)
-    const rest = minutes % 60
-    return [hours ? `${hours} h` : '', rest ? `${rest} min` : ''].filter(Boolean).join(' ')
-  },
+  duration: durationText,
 }

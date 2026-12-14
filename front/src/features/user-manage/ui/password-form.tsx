@@ -38,11 +38,11 @@ export function PasswordForm({ userId }: { userId: number }) {
           {...fieldA11y('new-password', error, t.user.passwordHint)}
           type="password"
           autoComplete="new-password"
-          className="h-11"
+          className="h-11 md:h-8"
           {...form.register('password')}
         />
       </FormField>
-      <Button type="submit" variant="outline" className="h-11 md:self-start" disabled={setPassword.isPending}>
+      <Button type="submit" variant="outline" className="h-11 md:h-8 md:self-start" disabled={setPassword.isPending}>
         {setPassword.isPending ? t.user.saving : t.user.changePassword}
       </Button>
     </form>

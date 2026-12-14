@@ -355,6 +355,43 @@ def test_list_filters(as_admin: TestClient, customer_id: int) -> None:
     assert response.json()["code"] == "INVALID_DATE_RANGE"
 
 
+def test_list_all_dates(as_admin: TestClient, customer_id: int) -> None:
+    """PEN-19: superadmin y administrador pueden ver todas las fechas; gana sobre las fechas."""
+    old = reserve(as_admin, customer_id, day="2026-12-01").json()
+    today = reserve(as_admin, customer_id, day="2026-12-10").json()
+    later = reserve(as_admin, customer_id, day="2027-01-05").json()
+    response = as_admin.get(
+        "/api/reservations", params={"all_dates": "true", "date_from": "2026-12-10"}
+    )
+    assert response.status_code == 200, response.text
+    assert [item["id"] for item in response.json()["items"]] == [
+        old["id"],
+        today["id"],
+        later["id"],
+    ]
+
+
+def test_staff_only_sees_today(as_admin: TestClient, customer_id: int, make_user) -> None:
+    """PEN-19 (BE-29): el trabajador solo ve las reservas que empiezan hoy, pida lo que pida."""
+    reserve(as_admin, customer_id, day="2026-12-09", start="23:00", minutes=120)
+    morning = reserve(as_admin, customer_id, day="2026-12-10", start="08:00").json()
+    night = reserve(as_admin, customer_id, day="2026-12-10", start="23:30").json()
+    tomorrow = reserve(as_admin, customer_id, day="2026-12-11").json()
+
+    make_user("staff1", role="staff")
+    login(as_admin, "staff1")
+    for params in (
+        {},
+        {"all_dates": "true"},
+        {"date_from": "2026-12-01", "date_to": "2026-12-31"},
+    ):
+        response = as_admin.get("/api/reservations", params=params)
+        assert response.status_code == 200, response.text
+        assert [item["id"] for item in response.json()["items"]] == [morning["id"], night["id"]]
+    # El detalle de otro dia si se abre; solo se limita el listado.
+    assert as_admin.get(f"/api/reservations/{tomorrow['id']}").status_code == 200
+
+
 def test_detail_and_404(as_staff: TestClient) -> None:
     assert as_staff.get("/api/reservations/999999").status_code == 404
 

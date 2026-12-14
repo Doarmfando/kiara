@@ -3,7 +3,7 @@
 Las rutas reciben `Now` por dependencia; las pruebas la sobrescriben para fijar la hora (P-24).
 """
 
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from functools import cache
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -29,6 +29,11 @@ def to_local(value: datetime) -> datetime:
 def local_datetime(day: date, at: time) -> datetime:
     """Fecha y hora de pared en Lima, con zona."""
     return datetime.combine(day, at, tzinfo=business_tz())
+
+
+def day_bounds(day: date) -> tuple[datetime, datetime]:
+    """El dia completo en Lima: de las 00:00 a las 00:00 del dia siguiente (ADR-18)."""
+    return local_datetime(day, time()), local_datetime(day + timedelta(days=1), time())
 
 
 def get_now() -> datetime:

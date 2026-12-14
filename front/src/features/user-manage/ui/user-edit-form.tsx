@@ -41,7 +41,7 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
     <form onSubmit={submit} noValidate className="field-section flex flex-col gap-4">
       <h2 className="text-base font-semibold">{t.user.profile}</h2>
       <FormField id="full-name" label={t.user.fullName} error={error}>
-        <Input {...fieldA11y('full-name', error)} className="h-11" {...form.register('full_name')} />
+        <Input {...fieldA11y('full-name', error)} className="h-11 md:h-8" {...form.register('full_name')} />
       </FormField>
       <h2 className="border-t pt-4 text-base font-semibold">{t.user.access}</h2>
       {isSelf ? (
@@ -51,7 +51,7 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
           <FormField id="role" label={t.user.role}>
             <RoleSelect id="role" allowSuperadmin={allowSuperadmin} {...form.register('role')} />
           </FormField>
-          <div className="flex min-h-11 items-center gap-3 rounded-lg bg-muted px-3 py-2">
+          <div className="flex min-h-11 md:min-h-8 items-center gap-3 rounded-lg bg-muted px-3 py-2">
             <Controller
               control={form.control}
               name="is_active"
@@ -63,7 +63,7 @@ export function UserEditForm({ user, isSelf, allowSuperadmin }: Props) {
           </div>
         </>
       )}
-      <Button type="submit" className="h-11 md:self-start" disabled={update.isPending}>
+      <Button type="submit" className="h-11 md:h-8 md:self-start" disabled={update.isPending}>
         {update.isPending ? t.user.saving : t.user.save}
       </Button>
     </form>

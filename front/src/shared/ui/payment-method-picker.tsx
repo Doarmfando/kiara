@@ -17,7 +17,7 @@ export function PaymentMethodPicker({ field }: { field: Field }) {
         {methods.map(({ value, icon: Icon }) => (
           <label key={value} className="relative min-w-0 cursor-pointer">
             <input {...field} type="radio" value={value} className="peer sr-only" />
-            <span className="flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-transparent px-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-card peer-checked:border-border-strong peer-checked:bg-card peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
+            <span className="flex min-h-11 md:min-h-8 items-center justify-center gap-1.5 rounded-md border border-transparent px-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-card peer-checked:border-border-strong peer-checked:bg-card peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
               <Icon aria-hidden="true" className="size-4 shrink-0" />
               {t.payment.methods[value]}
             </span>

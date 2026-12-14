@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.schemas import ClockTime, Money
+from app.core.schemas import Money
 
 
 class CourtOut(BaseModel):
@@ -14,5 +14,3 @@ class CourtOut(BaseModel):
     slot_minutes: int
     min_duration_minutes: int
     default_duration_minutes: int
-    day_view_start: ClockTime
-    day_view_end: ClockTime
