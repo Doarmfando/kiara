@@ -175,3 +175,13 @@ def test_initial_users_are_seeded(db: Session) -> None:
     }
     assert all(row.password_hash.startswith("$argon2id$") for row in rows)
     assert all(row.is_active for row in rows)
+
+
+def test_admin_no_longer_has_seed_password(db: Session) -> None:
+    seed_hash = (
+        "$argon2id$v=19$m=65536,t=3,p=4$RHVUY/6PelyDyYMija/hWA"
+        "$cgpG0RsVgAQQTJVVgbVuh+pebvJUeI/Da3Q99TFWxWU"
+    )
+    current = db.scalars(select(User.password_hash).where(User.username == "kiara")).one()
+    assert current.startswith("$argon2id$")
+    assert current != seed_hash

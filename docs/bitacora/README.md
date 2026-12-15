@@ -2,6 +2,20 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-14 (America/Lima) Primer despliegue en Railway
+
+- Tarea: §12.2, PEN-05. Pedido: "ayudame a desplegar todo en railway tanto front como back".
+- Hecho: proyecto `kiara` con `Postgres`, `api` y `front` desde la CLI (actualizada a 5.83.0 porque la 5.49.5 no aplicaba cambios). Configuración cargada en Railway: carpeta, Dockerfile, rutas vigiladas, `alembic upgrade head` antes de arrancar, chequeo en `/api/health` y variables (IN-10 a IN-30). `JWT_SECRET` generado en la laptop y enviado directo, sin mostrarse. Dominio de Railway para `front` en el puerto 8080.
+- Incidentes: Railway ya no lee `railway.json` en servicios nuevos (B-36). La primera base se borró junto con su volumen porque su contraseña apareció en la salida de un comando; la actual nunca se mostró. La API corrió las tres migraciones en la base nueva y arrancó, pero no pasó el chequeo de salud: escuchaba solo en IPv6 y Railway entra por IPv4 (B-35). Corregido con `app/serve.py` (socket de doble pila) y `python -m app.serve` en el Dockerfile.
+- Verificación: el front responde 200 por su dominio. `app/serve.py` probado en local un momento: responde por `127.0.0.1` y `[::1]`. 103 pruebas y ruff sin errores. Falta el despliegue de la API con la corrección (necesita commit y push).
+
+## 2026-12-14 (America/Lima) Contraseña de kiara antes de desplegar
+
+- Tarea: §12.1. Pedido: "ojo antes de desplegar , hagamos algo con los usuarios ok?", y cambiar la contraseña de la cuenta kiara "tanto para las migraciones como para la bd" (la contraseña y el dato personal con que se arma no se copian aquí).
+- Hecho: migración de datos `68b35bc27edb` que cambia el hash de `kiara` solo si sigue con el del seed (así no pisa una contraseña cambiada desde la app); la bajada restaura el del seed. El hash se generó con `hash_password` de la app, pasando la contraseña por una variable de entorno, sin escribirla en archivos. Prueba nueva `test_admin_no_longer_has_seed_password`. El usuario sigue siendo `kiara`.
+- Decisión: no se editó la migración del seed porque ya está aplicada. Se avisó al usuario que una contraseña armada con un dato personal es fácil de adivinar y que la dueña puede cambiarla desde Usuarios.
+- Verificación: aplicada en `kiara`, la contraseña nueva entra y la del seed ya no; bajada y subida comprobadas. 103 pruebas, `ruff check` y `ruff format --check` sin errores, `alembic check` sin cambios pendientes. PostgreSQL local tuvo que recuperarse de un apagado brusco al encender.
+
 ## 2026-12-13 (America/Lima) Buscador y filas de Inicio
 
 - Tarea: §11.10, PEN-19. Pedido: "esa barra de busqueda de cliente no rompe diseñO? y revisa esa otra cosa a ver si rompe diseño".

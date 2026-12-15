@@ -26,6 +26,13 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 
 - 2026-12-11: "quiero que ejecutes este repositorio local".
 
+- 2026-12-14: "ayudame a desplegar todo en railway tanto front como back". Luego: "ojo antes de desplegar , hagamos algo con los usuarios ok?", y pidió cambiar, en migraciones y en la base, la contraseña de la cuenta kiara por una que dio en el chat, armada con un dato personal de la dueña (no se copian aquí ni la contraseña ni el dato).
+
+## §12 Contraseña de kiara y despliegue en Railway (2026-12-14)
+
+- [x] §12.1 Contraseña nueva de `kiara` con la migración `68b35bc27edb` (solo el hash), aplicada en `kiara` y comprobada; prueba `test_admin_no_longer_has_seed_password`. El usuario sigue siendo `kiara`.
+- [~] §12.2 Despliegue en Railway: base, API y front (PEN-05). Hecho: proyecto, base, servicios, variables, dominio del front; el front responde. Falta: subir la corrección de arranque de la API (B-35) y comprobar `/api/health` por el dominio.
+
 ## §11 Correcciones de diseño del front (2026-12-13)
 
 Pedido, tal como llegó (resumen; el texto completo y las capturas están en `docs/front/correcciones_mi_causita/`): "hola bro buenas noches, han pasado unos 3 dias, mi causa hizo esas mejoras q hemos pulleado, ahora corrige segun las imagenes, leelas y revisa los detallessolo por esta vez, haz un plan de correcciones de diseño porque todo es front, crea una carpeta correcciones mi_causita q sera para el front ahi guarda las fotos, y loq identificas y lo q te mando ahí ya bro? haz tu plan y una vez q estas listo comencemos me avisas para comenzar cada parte ok guapo?". Es el PEN-19.

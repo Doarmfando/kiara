@@ -5,7 +5,7 @@ Previstas salvo que se indique confirmada.
 ### B-21 El front recibe 502 y la API está arriba en Railway
 
 Causa: la red privada de Railway puede resolver por IPv6 y uvicorn escucha solo en `0.0.0.0`.
-Solución: `--host ::` (ya en `api/Dockerfile`).
+Solución: escuchar en IPv4 e IPv6 a la vez con `app/serve.py` (B-35). `--host ::` solo no basta.
 
 ### B-22 `ModuleNotFoundError: No module named 'psycopg2'`
 
@@ -68,6 +68,18 @@ Solución: encenderla con el comando de IN-06, o registrarla como servicio desde
 
 Causa: `tests/conftest.py` borra el esquema de `TEST_DATABASE_URL` al iniciar.
 Solución: `TEST_DATABASE_URL` siempre apunta a `kiara_test`, nunca a `kiara` ni a Railway. El conftest se detiene si ambas URL son iguales.
+
+### B-35 En Railway la API arranca, pero "Healthcheck failed!" ("service unavailable")
+
+Confirmada el 2026-12-14.
+Causa: con `uvicorn --host ::`, asyncio y uvloop activan `IPV6_V6ONLY` y la API escucha solo en IPv6. El chequeo de salud y el proxy de Railway llegan por IPv4 (`100.64.0.x`). No aparece ningún `GET /api/health` en los logs.
+Solución: `api/app/serve.py` abre un socket de doble pila (`socket.create_server(..., dualstack_ipv6=True)`) y se lo pasa a `uvicorn.Server.run(sockets=[...])`; el Dockerfile arranca con `python -m app.serve`.
+
+### B-36 Railway no lee `railway.json` en servicios nuevos
+
+Confirmada el 2026-12-14.
+Causa: Config as Code quedó obsoleto; solo sigue para servicios que ya lo usaban, hasta el 2027-01-01.
+Solución: la configuración de cada servicio vive en Railway (IN-12). Desde la CLI, sin terminal interactiva, `railway environment edit` ignora `--service-config` ("No changes to apply"); hay que pasarle el JSON por la entrada estándar.
 
 ### B-32 `ModuleNotFoundError: No module named 'app'` al correr pytest
 

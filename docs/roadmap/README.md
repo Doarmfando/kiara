@@ -24,8 +24,8 @@ uv + FastAPI en `api/`, configuración por entorno, sesión de SQLAlchemy, Alemb
 
 ### PEN-05 Primer despliegue en Railway
 
-Prioridad: alta. Estado: pendiente.
-Crear el proyecto, PostgreSQL y los servicios `api` y `front` según `docs/despliegue/README.md`. Falta: cuenta, repositorio en GitHub y credenciales (el usuario las pasará). Se comprueba abriendo el dominio de `front` y `/api/health` a través de él.
+Prioridad: alta. Estado: en curso desde el 2026-12-14. Proyecto, PostgreSQL, `api` y `front` creados y configurados; el front está en línea y las migraciones corrieron en la base de Railway. Falta que la API pase el chequeo de salud: la corrección (B-35) espera commit y push.
+Crear el proyecto, PostgreSQL y los servicios `api` y `front` según `docs/despliegue/README.md`. Se comprueba abriendo el dominio de `front` y `/api/health` a través de él.
 
 ### PEN-06 Modelos y primera migración
 

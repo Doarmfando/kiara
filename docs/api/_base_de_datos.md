@@ -19,7 +19,7 @@ Además de lo de abajo, existen dos restricciones no listadas antes: `ck_users_u
 ### users
 
 - MD-10 `username text` único, guardado en minúsculas; `full_name text`; `password_hash text` (argon2); `role text` en (`superadmin`, `admin`, `staff`); `is_active boolean` por defecto `true`.
-- MD-11 La migración `6622c7e7a89b` crea los usuarios iniciales: los dos superadmin de los desarrolladores y la cuenta `admin` de la dueña. Solo guarda el hash argon2; si el usuario ya existe no lo toca (ADR-17).
+- MD-11 La migración `6622c7e7a89b` crea los usuarios iniciales: los dos superadmin de los desarrolladores y la cuenta `admin` de la dueña. Solo guarda el hash argon2; si el usuario ya existe no lo toca (ADR-17). La migración `68b35bc27edb` (2026-12-14) cambia la contraseña de la cuenta `kiara` por una elegida por el usuario, solo si sigue con la del seed; su bajada restaura el hash del seed.
 
 ### courts
 
