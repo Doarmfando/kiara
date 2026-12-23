@@ -62,6 +62,7 @@ def unit_of_work(db: Session) -> Iterator[None]:
 
 
 UNIQUE_VIOLATION = "23505"
+FOREIGN_KEY_VIOLATION = "23503"
 EXCLUSION_VIOLATION = "23P01"
 
 

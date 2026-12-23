@@ -2,12 +2,29 @@
 
 Entradas en orden descendente. Sin secretos, rutas personales ni datos reales.
 
+## 2026-12-22 (America/Lima) Clientes: misma barra de filtros que Alquileres
+
+- Tarea: §13.4, PEN-20. Pedido (con captura de la barra de Alquileres): "quita esto Puedes escribirlo con espacios: 999 000 001. no seas pndejo agrega el mismo componente para filtros q hay en alquileres para clientes asegurate q funcione todo".
+- Hecho: la barra y el buscador de Alquileres pasaron a `shared/ui/filter-bar.tsx` (`FilterBar` y `SearchFilter`), y los usan Alquileres y Clientes. Alquileres no cambia: mismas clases, ids y comportamiento (busca al salir del campo, "Limpiar filtros"). Clientes muestra "Limpiar filtros" y un vacío propio cuando hay búsqueda. Quitada la ayuda del teléfono.
+- Verificación: `pnpm lint` 0 avisos y `pnpm build` correcto. Recorrido automático en Edge sin ventana contra la app levantada, con dos usuarios temporales (administrador y trabajador) creados en la base local y borrados al final, igual que los clientes de prueba: entrar, menú, barra (buscador de 320 px en las dos pantallas), teléfono inválido, crear con espacios, buscar, vacío y limpiar, teléfono repetido, editar, borrar, borrar un cliente con alquileres (bloqueado), 360 px sin desplazamiento y controles de 44 px, y el trabajador sin "Borrar cliente" (la API le da 403). 16 de 16 pasos, sin errores de consola. Las primeras corridas fallaron por el guion (esperas), no por la app.
+
+## 2026-12-22 (America/Lima) Pantalla de clientes
+
+- Tarea: §13, PEN-20. Pedido: "broder falta el crud de clientes empieza".
+- Antes: la API ya listaba, creaba y editaba clientes, pero no había pantalla propia (solo se usaban desde el formulario de alquiler) ni forma de borrar (SPEC-03 decía "No se borran clientes en esta versión").
+- API: `GET /api/customers/{id}` y `DELETE /api/customers/{id}` (204). Borrar solo S y A, y solo si el cliente no tiene reservas, ni anuladas: 409 `CUSTOMER_HAS_RESERVATIONS` (BE-30). La comprobación va en el servicio; si una reserva entra justo antes, la clave foránea lo frena (`FOREIGN_KEY_VIOLATION` en `app/core/db.py`). Cuatro pruebas nuevas (SPEC-03 CA-05 a CA-08) y ampliada la de sesión.
+- Front: "Clientes" en el menú para los tres roles, entre Alquileres y Usuarios. Rutas `/customers`, `/customers/new` y `/customers/:id/edit`; slice `features/customer-manage` (formulario único para nuevo y editar, diálogo de borrar), `entities/customer` con `customerKeys`, `useCustomers` y `useCustomer`, y `api.delete` en el cliente HTTP. Editar un cliente refresca también los alquileres. SPEC-17.
+- Decisión propia, sin confirmar con el usuario: el trabajador no borra clientes (no ve el botón y la API responde 403).
+- Verificación: `ruff check` y `ruff format --check` sin errores; la app importa. `pnpm lint` 0 avisos, `pnpm build` correcto y búsquedas de importaciones de FSD vacías. Las pruebas de la API no se corrieron al principio: la instancia local de PostgreSQL estaba apagada y no se encendió sin pedido. No se revisó en el navegador.
+- Después: "ok levantalo para yo pdoer verlo". La instancia `kiara` no encendía: un PostgreSQL instalado como servicio de Windows ocupa el puerto 5432 (B-38); antes, las pruebas fallaban por contraseña porque entraban a ese servidor. No se tocó ese servicio: `kiara` se encendió en el puerto 5433 y la API se apuntó ahí con variables de entorno de la terminal, sin cambiar `api/.env`. 107 pruebas pasan; `alembic check` sin cambios pendientes (la base sigue en `68b35bc27edb`, sin migración nueva). API en 8000 y front en 5173: `/api/health` responde directo y por el proxy, `/customers` carga y `/api/customers` sin sesión da 401.
+
 ## 2026-12-14 (America/Lima) Primer despliegue en Railway
 
 - Tarea: §12.2, PEN-05. Pedido: "ayudame a desplegar todo en railway tanto front como back".
 - Hecho: proyecto `kiara` con `Postgres`, `api` y `front` desde la CLI (actualizada a 5.83.0 porque la 5.49.5 no aplicaba cambios). Configuración cargada en Railway: carpeta, Dockerfile, rutas vigiladas, `alembic upgrade head` antes de arrancar, chequeo en `/api/health` y variables (IN-10 a IN-30). `JWT_SECRET` generado en la laptop y enviado directo, sin mostrarse. Dominio de Railway para `front` en el puerto 8080.
 - Incidentes: Railway ya no lee `railway.json` en servicios nuevos (B-36). La primera base se borró junto con su volumen porque su contraseña apareció en la salida de un comando; la actual nunca se mostró. La API corrió las tres migraciones en la base nueva y arrancó, pero no pasó el chequeo de salud: escuchaba solo en IPv6 y Railway entra por IPv4 (B-35). Corregido con `app/serve.py` (socket de doble pila) y `python -m app.serve` en el Dockerfile.
-- Verificación: el front responde 200 por su dominio. `app/serve.py` probado en local un momento: responde por `127.0.0.1` y `[::1]`. 103 pruebas y ruff sin errores. Falta el despliegue de la API con la corrección (necesita commit y push).
+- Verificación: el front responde 200 por su dominio. `app/serve.py` probado en local un momento: responde por `127.0.0.1` y `[::1]`. 103 pruebas y ruff sin errores.
+- Después: "comitea y pushea, ademas revisa los logs de railway antes de hacer o suponer un arreglo". Antes del commit, los logs de red de Railway confirmaron B-35: cada intento del chequeo llegaba al puerto 8000 y la API solo devolvía paquetes de 54 bytes (rechazo), sin ninguna respuesta HTTP. Commit `0ab9b12` y push. Railway dejó el despliegue en "NEEDS_APPROVAL" porque el autor del commit en GitHub no es miembro del espacio de Railway (B-37); se aprobó desde el panel. Logs del despliegue nuevo: corrió `68b35bc27edb`, el chequeo entró por IPv4 y respondió 200. Por el dominio del front: la página 200, `/api/health` `{"status":"ok"}`, login de `kiara` 200 y `me` con rol `admin`.
 
 ## 2026-12-14 (America/Lima) Contraseña de kiara antes de desplegar
 

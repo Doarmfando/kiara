@@ -1,6 +1,8 @@
-"""Clientes y canchas (SPEC-03 CA-01 a CA-04, SPEC-08 CA-01). Datos sinteticos."""
+"""Clientes y canchas (SPEC-03 CA-01 a CA-08, SPEC-08 CA-01). Datos sinteticos."""
 
 from fastapi.testclient import TestClient
+
+from tests.conftest import login
 
 
 def new_customer(client: TestClient, name: str = "Cliente Uno", phone: str = "999000001") -> dict:
@@ -91,8 +93,66 @@ def test_requires_session(client: TestClient) -> None:
     """CA-04."""
     assert client.get("/api/customers").status_code == 401
     assert client.post("/api/customers", json={}).status_code == 401
+    assert client.get("/api/customers/1").status_code == 401
     assert client.patch("/api/customers/1", json={}).status_code == 401
+    assert client.delete("/api/customers/1").status_code == 401
     assert client.get("/api/courts").status_code == 401
+
+
+def test_get_customer(as_staff: TestClient) -> None:
+    """CA-05."""
+    customer = new_customer(as_staff)
+    response = as_staff.get(f"/api/customers/{customer['id']}")
+    assert response.status_code == 200
+    assert response.json() == customer
+    response = as_staff.get("/api/customers/999999")
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_admin_deletes_customer_without_reservations(as_admin: TestClient) -> None:
+    """CA-06."""
+    customer = new_customer(as_admin)
+    response = as_admin.delete(f"/api/customers/{customer['id']}")
+    assert response.status_code == 204
+    assert response.content == b""
+    assert as_admin.get(f"/api/customers/{customer['id']}").status_code == 404
+    assert as_admin.delete(f"/api/customers/{customer['id']}").status_code == 404
+
+
+def test_cannot_delete_customer_with_reservations(as_admin: TestClient) -> None:
+    """CA-07: tambien si la unica reserva esta anulada."""
+    customer = new_customer(as_admin)
+    reservation = as_admin.post(
+        "/api/reservations",
+        json={
+            "customer_id": customer["id"],
+            "date": "2026-12-10",
+            "start_time": "19:00",
+            "duration_minutes": 60,
+            "price": "40.00",
+        },
+    )
+    assert reservation.status_code == 201, reservation.text
+    cancel = as_admin.post(
+        f"/api/reservations/{reservation.json()['id']}/cancel", json={"reason": "Prueba"}
+    )
+    assert cancel.status_code == 200, cancel.text
+    response = as_admin.delete(f"/api/customers/{customer['id']}")
+    assert response.status_code == 409
+    assert response.json()["code"] == "CUSTOMER_HAS_RESERVATIONS"
+    assert as_admin.get(f"/api/customers/{customer['id']}").status_code == 200
+
+
+def test_staff_cannot_delete_customer(client: TestClient, make_user, set_now) -> None:
+    """CA-08."""
+    make_user("staff1", role="staff")
+    login(client, "staff1")
+    customer = new_customer(client)
+    response = client.delete(f"/api/customers/{customer['id']}")
+    assert response.status_code == 403
+    assert response.json()["code"] == "FORBIDDEN"
+    assert client.get(f"/api/customers/{customer['id']}").status_code == 200
 
 
 def test_courts_include_rate(as_staff: TestClient) -> None:

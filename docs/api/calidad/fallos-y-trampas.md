@@ -64,6 +64,12 @@ Confirmada el 2026-12-10.
 Causa: la instancia local no es un servicio de Windows y no arranca sola al reiniciar.
 Solución: encenderla con el comando de IN-06, o registrarla como servicio desde una terminal de administrador. Si el servicio corre con otra cuenta, esa cuenta necesita permisos sobre la carpeta de datos.
 
+### B-38 `password authentication failed for user "atlas"` en `localhost:5432`, o `pg_ctl` dice "otro servidor puede estar en ejecución"
+
+Confirmada el 2026-12-22.
+Causa: en la laptop hay además un PostgreSQL 17 instalado como servicio de Windows (`postgresql-x64-17`, carpeta `C:\Program Files\PostgreSQL\17\data`, inicio automático). Arranca solo con Windows y ocupa el puerto 5432, así que la instancia `kiara` no puede encenderse y la API y DBeaver entran a ese otro servidor, que no tiene el usuario `atlas` ni las bases del proyecto.
+Solución definitiva (la decide el usuario, necesita terminal de administrador): detener ese servicio y ponerlo en inicio manual si no se usa, o cambiarle el puerto. Mientras tanto: encender `kiara` en otro puerto con `-o "-p 5433"` en el comando de IN-06 y apuntar `DATABASE_URL` y `TEST_DATABASE_URL` a 5433 solo en la terminal (variables de entorno, sin tocar `api/.env`). DBeaver también tendría que usar 5433.
+
 ### B-34 Las pruebas borran datos
 
 Causa: `tests/conftest.py` borra el esquema de `TEST_DATABASE_URL` al iniciar.
@@ -80,6 +86,12 @@ Solución: `api/app/serve.py` abre un socket de doble pila (`socket.create_serve
 Confirmada el 2026-12-14.
 Causa: Config as Code quedó obsoleto; solo sigue para servicios que ya lo usaban, hasta el 2027-01-01.
 Solución: la configuración de cada servicio vive en Railway (IN-12). Desde la CLI, sin terminal interactiva, `railway environment edit` ignora `--service-config` ("No changes to apply"); hay que pasarle el JSON por la entrada estándar.
+
+### B-37 Tras un push, el despliegue queda en "NEEDS_APPROVAL" y no arranca
+
+Confirmada el 2026-12-14.
+Causa: el autor del commit en GitHub no es miembro del espacio de trabajo de Railway; Railway pide aprobación.
+Solución: aprobarlo en el panel de Railway (lo hace una persona), o invitar a ese usuario de GitHub al espacio de trabajo para que no vuelva a pasar.
 
 ### B-32 `ModuleNotFoundError: No module named 'app'` al correr pytest
 

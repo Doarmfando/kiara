@@ -15,9 +15,12 @@ const TAB_TITLES = [
   { path: ROUTES.reservationNew, title: t.reservation.newTitle },
   { path: ROUTES.reservationEdit, title: t.reservation.editTitle },
   { path: ROUTES.reservationDetail, title: t.reservation.detailTitle },
+  { path: ROUTES.customerNew, title: t.customer.newTitle },
+  { path: ROUTES.customerEdit, title: t.customer.editTitle },
   { path: ROUTES.userNew, title: t.user.newTitle },
   { path: ROUTES.userEdit, title: t.user.editTitle },
   { path: ROUTES.reservations, title: t.nav.reservations },
+  { path: ROUTES.customers, title: t.nav.customers },
   { path: ROUTES.users, title: t.nav.users },
   { path: ROUTES.home, title: t.nav.home },
 ]

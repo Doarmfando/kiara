@@ -11,6 +11,7 @@ export const nav = {
   skip: 'Ir al contenido',
   home: 'Inicio',
   reservations: 'Alquileres',
+  customers: 'Clientes',
   users: 'Usuarios',
   roles: {
     superadmin: 'Superadmin',

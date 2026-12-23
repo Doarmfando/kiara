@@ -5,3 +5,5 @@ export type Customer = {
   phone: string
   notes: string | null
 }
+
+export type CustomerFilters = { q?: string; page?: number }

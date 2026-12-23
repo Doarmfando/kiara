@@ -35,6 +35,7 @@ Una regla con ID se cambia primero aquí y después en el código. Generales en 
 - BE-27 El backend no impone precio: guarda el `price` que envía el usuario (mayor o igual a 0). La sugerencia `hourly_rate × minutos / 60` la calcula el formulario con el `hourly_rate` de la cancha (ADR-15).
 - BE-28 "Hoy" en las vistas del día es el día de calendario de Lima, de 00:00 a 00:00 del día siguiente (`day_bounds`, ADR-18). Cambiado el 2026-12-13: ya no hay jornada.
 - BE-29 El listado de reservas del trabajador es siempre el de hoy: la API ignora sus fechas y `all_dates`. Superadmin y administrador eligen fechas o piden `all_dates=true` para ver todas. El detalle de una reserva de otro día sigue abierto para todos.
+- BE-30 Borrar un cliente: solo superadmin y administrador (403 para el trabajador), y solo si no tiene ninguna reserva, ni anulada (409 `CUSTOMER_HAS_RESERVATIONS`). Así no se pierde historia ni datos del reporte. La base también lo impide (clave foránea sin borrado en cascada).
 - BE-22 Una reserva anulada no se edita ni recibe pagos (`RESERVATION_NOT_EDITABLE`).
 - BE-23 La suma de pagos no anulados no supera el precio (`PAYMENT_EXCEEDS_BALANCE`). Bajar el precio por debajo de lo pagado también es 409.
 - BE-24 El trabajador no gestiona usuarios ni descarga reportes (403).

@@ -1,2 +1,2 @@
-export type { Customer } from './model/types'
-export { useCustomerSearch } from './api/queries'
+export type { Customer, CustomerFilters } from './model/types'
+export { customerKeys, useCustomer, useCustomers, useCustomerSearch } from './api/queries'

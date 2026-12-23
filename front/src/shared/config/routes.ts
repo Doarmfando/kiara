@@ -6,6 +6,9 @@ export const ROUTES = {
   reservationNew: '/reservations/new',
   reservationDetail: '/reservations/:id',
   reservationEdit: '/reservations/:id/edit',
+  customers: '/customers',
+  customerNew: '/customers/new',
+  customerEdit: '/customers/:id/edit',
   users: '/users',
   userNew: '/users/new',
   userEdit: '/users/:id/edit',
@@ -21,6 +24,7 @@ export const paths = {
     const query = params.toString()
     return query ? `/reservations/new?${query}` : '/reservations/new'
   },
+  customerEdit: (id: number) => `/customers/${id}/edit`,
   userEdit: (id: number) => `/users/${id}/edit`,
 }
 

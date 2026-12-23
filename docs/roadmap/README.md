@@ -24,7 +24,7 @@ uv + FastAPI en `api/`, configuración por entorno, sesión de SQLAlchemy, Alemb
 
 ### PEN-05 Primer despliegue en Railway
 
-Prioridad: alta. Estado: en curso desde el 2026-12-14. Proyecto, PostgreSQL, `api` y `front` creados y configurados; el front está en línea y las migraciones corrieron en la base de Railway. Falta que la API pase el chequeo de salud: la corrección (B-35) espera commit y push.
+Prioridad: alta. Estado: terminado el 2026-12-14. Front, API y PostgreSQL en línea; las cuatro migraciones corrieron en Railway; `/api/health` y el login de `kiara` comprobados por el dominio del front. Sin revisión en navegador.
 Crear el proyecto, PostgreSQL y los servicios `api` y `front` según `docs/despliegue/README.md`. Se comprueba abriendo el dominio de `front` y `/api/health` a través de él.
 
 ### PEN-06 Modelos y primera migración
@@ -86,6 +86,11 @@ Retirado el 2026-12-10: la tarifa es fija (40 soles por hora) y va en la migraci
 
 Prioridad: alta. Estado: hecho el 2026-12-13 (las 8 partes), verificado con pruebas de la API, lint y build; falta revisarlo en navegador.
 Plan, pedido y capturas en `docs/front/correcciones_mi_causita/README.md`. Casi todo es del front. La parte 6 (listado del trabajador limitado al día, BE-29) y la parte 8 (horarios a cualquier hora, ADR-18 en lugar de ADR-16) cambiaron también la API. Tarea §11.
+
+### PEN-20 Pantalla de clientes
+
+Prioridad: alta. Estado: en curso desde el 2026-12-22. API con 107 pruebas; front verificado por lint y build. Levantado en local el 2026-12-22; falta la revisión del usuario en el navegador.
+Pedido: "broder falta el crud de clientes empieza". API: ver y borrar un cliente (SPEC-03, BE-30). Front: listado, nuevo, editar y borrar (SPEC-17). Tarea §13.
 
 ### PEN-16 Pruebas del frontend
 

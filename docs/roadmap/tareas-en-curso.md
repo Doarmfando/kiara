@@ -28,10 +28,23 @@ Cada pedido nuevo se anota primero en "Pedidos, tal como llegaron", con fecha y 
 
 - 2026-12-14: "ayudame a desplegar todo en railway tanto front como back". Luego: "ojo antes de desplegar , hagamos algo con los usuarios ok?", y pidió cambiar, en migraciones y en la base, la contraseña de la cuenta kiara por una que dio en el chat, armada con un dato personal de la dueña (no se copian aquí ni la contraseña ni el dato).
 
+- 2026-12-22: "broder falta el crud de clientes empieza" (primero escribió "usuarios" y lo corrigió a "clientes").
+- 2026-12-22: "ok levantalo para yo pdoer verlo".
+- 2026-12-22, con captura de la barra de filtros de Alquileres: "quita esto Puedes escribirlo con espacios: 999 000 001. no seas pndejo agrega el mismo componente para filtros q hay en alquileres para clientes asegurate q funcione todo".
+
+## §13 Pantalla de clientes (2026-12-22)
+
+Pedido: "broder falta el crud de clientes empieza". Es el PEN-20. Clientes ya se creaban y buscaban desde el formulario de alquiler, pero no había pantalla propia ni forma de borrar.
+
+- [x] §13.1 API: ver un cliente (`GET /api/customers/{id}`) y borrarlo (`DELETE /api/customers/{id}`). Borrar solo superadmin y administrador, y solo si el cliente no tiene alquileres, ni anulados (BE-30). Supuesto propio, sin confirmar con el usuario: el trabajador no borra. 107 pruebas pasan (con la base local en el puerto 5433 por B-38) y ruff limpio.
+- [~] §13.3 Levantado en local para que el usuario lo vea: "ok levantalo para yo pdoer verlo". Base en 5433, API en 8000 y front en 5173. Falta su revisión en el navegador.
+- [x] §13.4 Quitada la ayuda "Puedes escribirlo con espacios" del teléfono. Clientes usa la misma barra de filtros que Alquileres (componente compartido `shared/ui/filter-bar.tsx`, con "Limpiar filtros" y vacío filtrado). Verificado con lint, build y un recorrido automático en Edge sin ventana (16 pasos, sin errores de consola).
+- [x] §13.2 Front: "Clientes" en el menú para los tres roles; listado con búsqueda, nuevo, editar y borrar (SPEC-17). Verificado por lint y build; sin navegador.
+
 ## §12 Contraseña de kiara y despliegue en Railway (2026-12-14)
 
 - [x] §12.1 Contraseña nueva de `kiara` con la migración `68b35bc27edb` (solo el hash), aplicada en `kiara` y comprobada; prueba `test_admin_no_longer_has_seed_password`. El usuario sigue siendo `kiara`.
-- [~] §12.2 Despliegue en Railway: base, API y front (PEN-05). Hecho: proyecto, base, servicios, variables, dominio del front; el front responde. Falta: subir la corrección de arranque de la API (B-35) y comprobar `/api/health` por el dominio.
+- [x] §12.2 Despliegue en Railway: base, API y front (PEN-05). Pedido para subir: "comitea y pushea, ademas revisa los logs de railway antes de hacer o suponer un arreglo". Comprobado por el dominio del front: la página, `/api/health` y el login de `kiara`. Sin revisión en navegador.
 
 ## §11 Correcciones de diseño del front (2026-12-13)
 

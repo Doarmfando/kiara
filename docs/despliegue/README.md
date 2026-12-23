@@ -35,7 +35,8 @@ Primer despliegue:
 
 - IN-40 Subir el repositorio a GitHub, crear el proyecto, agregar Postgres, crear `api` y `front` desde el repositorio con su Root Directory, cargar variables, desplegar.
 - IN-41 Usuarios iniciales: los crea la migración `6622c7e7a89b` (MD-11, ADR-17) al correr `alembic upgrade head`, en local y en el `preDeployCommand` de Railway. La migración `68b35bc27edb` cambia la contraseña inicial de `kiara`. Antes de abrir el sistema al público, cambiar las de los superadmin por unas fuertes. Para otro superadmin: en local, desde `api/`, `uv run python -m app.cli create-superadmin --username <u> --full-name "<nombre>"`; en Railway, desde la consola del servicio `api`, `python -m app.cli create-superadmin ...`. La contraseña se pide en pantalla, nunca como argumento. Existente.
-- IN-42 Comprobar: el dominio de `front` carga la app y `https://<dominio>/api/health` responde `{"status": "ok"}`.
+- IN-42 Comprobar: el dominio de `front` carga la app y `https://<dominio>/api/health` responde `{"status": "ok"}`. Comprobado el 2026-12-14, junto con el login de `kiara`.
+- IN-43 Si un push queda en "NEEDS_APPROVAL", aprobarlo en el panel de Railway (B-37).
 
 ## Comandos de verificación
 

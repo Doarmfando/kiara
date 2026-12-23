@@ -16,6 +16,7 @@ export const errors: Record<string, string> = {
   RESERVATION_HAS_PAYMENTS: 'La reserva tiene pagos: solo un administrador puede anularla.',
   PAYMENT_ALREADY_VOIDED: 'Ese pago ya estaba anulado.',
   PHONE_TAKEN: 'Ese teléfono ya pertenece a otro cliente.',
+  CUSTOMER_HAS_RESERVATIONS: 'Este cliente tiene alquileres registrados: no se puede borrar.',
   USERNAME_TAKEN: 'Ese nombre de usuario ya existe.',
   CANNOT_CHANGE_SELF: 'No puedes cambiar tu propio rol ni desactivarte.',
 }

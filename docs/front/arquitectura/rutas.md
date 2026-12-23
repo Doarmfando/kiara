@@ -12,6 +12,9 @@ Roles: S superadmin, A administrador, T trabajador.
 - `/reservations/new`: S, A, T. `pages/reservation-new`. Acepta `?date=&start=` para venir desde un bloque libre. SPEC-14.
 - `/reservations/:id`: S, A, T. `pages/reservation-detail`. Pagos y anular. SPEC-14.
 - `/reservations/:id/edit`: S, A, T. `pages/reservation-edit`. SPEC-14.
+- `/customers`: S, A, T. `pages/customers`. Listado con `q` y `page` en la URL. SPEC-17.
+- `/customers/new`: S, A, T. `pages/customer-new`. SPEC-17.
+- `/customers/:id/edit`: S, A, T. `pages/customer-edit`. Borrar solo para S y A. SPEC-17.
 - `/users`: S, A. `pages/users`. SPEC-15.
 - `/users/new`: S, A. `pages/user-new`. SPEC-15.
 - `/users/:id/edit`: S, A. `pages/user-edit`. SPEC-15.

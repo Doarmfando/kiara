@@ -6,7 +6,7 @@
 - Quién lo usa: superadmin (desarrolladores), administrador (dueña) y trabajador.
 - Fuente de verdad de los datos: esta base de datos PostgreSQL.
 - Stack: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2 (síncrono), Alembic, psycopg 3, uv. Versiones en `docs/api/tecnologias/README.md`.
-- Estado al 2026-12-13: `GET /api/health`; modelos y migración inicial aplicada en la base local `kiara` (PEN-06); autenticación por cookie y comando `create-superadmin` (PEN-07); usuarios iniciales en la migración `6622c7e7a89b` (ADR-17). Todos los endpoints de `docs/api/arquitectura/api.md` implementados (PEN-10, PEN-11 y la parte API de PEN-13 a PEN-15), 103 pruebas contra `kiara_test`. Día de 24 horas sin jornada (ADR-18, migración `5b960a25f266`) y listado del trabajador solo de hoy (BE-29). Detalle en `docs/bitacora/README.md`.
+- Estado al 2026-12-13: `GET /api/health`; modelos y migración inicial aplicada en la base local `kiara` (PEN-06); autenticación por cookie y comando `create-superadmin` (PEN-07); usuarios iniciales en la migración `6622c7e7a89b` (ADR-17). Todos los endpoints de `docs/api/arquitectura/api.md` implementados (PEN-10, PEN-11 y la parte API de PEN-13 a PEN-15), 103 pruebas contra `kiara_test`. Día de 24 horas sin jornada (ADR-18, migración `5b960a25f266`) y listado del trabajador solo de hoy (BE-29). El 2026-12-22, ver y borrar clientes (BE-30): 107 pruebas. Si `localhost:5432` rechaza la contraseña, ver B-38. Detalle en `docs/bitacora/README.md`.
 
 ## Rol
 

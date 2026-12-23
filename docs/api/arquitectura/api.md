@@ -22,7 +22,7 @@ Ruta base `/api`. Mismo origen que el front (ADR-07). Todos los endpoints del ma
 - 401 `NOT_AUTHENTICATED`, `INVALID_CREDENTIALS`.
 - 403 `FORBIDDEN`.
 - 404 `NOT_FOUND`.
-- 409 `SLOT_TAKEN`, `RESERVATION_NOT_EDITABLE`, `PAYMENT_EXCEEDS_BALANCE`, `RESERVATION_HAS_PAYMENTS`, `PAYMENT_ALREADY_VOIDED`, `USERNAME_TAKEN`, `PHONE_TAKEN`, `CANNOT_CHANGE_SELF`.
+- 409 `SLOT_TAKEN`, `RESERVATION_NOT_EDITABLE`, `PAYMENT_EXCEEDS_BALANCE`, `RESERVATION_HAS_PAYMENTS`, `PAYMENT_ALREADY_VOIDED`, `USERNAME_TAKEN`, `PHONE_TAKEN`, `CUSTOMER_HAS_RESERVATIONS`, `CANNOT_CHANGE_SELF`.
 
 ## Mapa de endpoints
 
@@ -40,7 +40,9 @@ Roles: S superadmin, A administrador, T trabajador.
 - `GET /api/courts`: S, A, T. SPEC-03. Existente.
 - `GET /api/customers`: S, A, T. SPEC-03. Existente.
 - `POST /api/customers`: S, A, T. SPEC-03. Existente.
+- `GET /api/customers/{id}`: S, A, T. SPEC-03. Agregado el 2026-12-22 para editar (PEN-20).
 - `PATCH /api/customers/{id}`: S, A, T. SPEC-03. Existente.
+- `DELETE /api/customers/{id}`: S, A; solo sin reservas (BE-30). SPEC-03. Agregado el 2026-12-22 (PEN-20).
 - `GET /api/availability`: S, A, T. SPEC-04. Existente.
 - Retirados antes de implementarse (ADR-15): `GET /api/pricing/quote` y `GET /api/courts/{id}/rates`. La tarifa viaja en `GET /api/courts` (SPEC-08).
 - `GET /api/reservations`: S, A, T (T siempre ve solo hoy; BE-29). SPEC-04. Existente.

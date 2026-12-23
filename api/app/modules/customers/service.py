@@ -1,14 +1,18 @@
-"""Reglas de clientes (SPEC-03, DA-13)."""
+"""Reglas de clientes (SPEC-03, DA-13, BE-30)."""
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.db import UNIQUE_VIOLATION, escape_like, sqlstate
+from app.core.db import FOREIGN_KEY_VIOLATION, UNIQUE_VIOLATION, escape_like, sqlstate
 from app.core.errors import AppError
 from app.core.schemas import PageParams
 from app.modules.customers.models import Customer
 from app.modules.customers.schemas import CustomerCreate, CustomerUpdate
+from app.modules.reservations.models import Reservation
+from app.modules.users.models import User
+
+MANAGER_ROLES = ("superadmin", "admin")
 
 
 def _phone_taken(customer_id: int) -> AppError:
@@ -17,6 +21,14 @@ def _phone_taken(customer_id: int) -> AppError:
         "PHONE_TAKEN",
         "Ese teléfono ya pertenece a otro cliente.",
         {"customer_id": customer_id},
+    )
+
+
+def _has_reservations() -> AppError:
+    return AppError(
+        409,
+        "CUSTOMER_HAS_RESERVATIONS",
+        "Este cliente tiene alquileres registrados: no se puede borrar.",
     )
 
 
@@ -89,3 +101,21 @@ def update_customer(db: Session, customer_id: int, data: CustomerUpdate) -> Cust
             raise
         raise _phone_taken(_owner_of_phone(db, customer.phone) or 0) from exc
     return customer
+
+
+def delete_customer(db: Session, actor: User, customer_id: int) -> None:
+    """Borra solo clientes sin reservas, ni anuladas, para no perder historia (BE-30)."""
+    if actor.role not in MANAGER_ROLES:
+        raise AppError(403, "FORBIDDEN", "Solo un administrador puede borrar clientes.")
+    customer = get_customer(db, customer_id)
+    if db.scalar(select(exists().where(Reservation.customer_id == customer.id))):
+        raise _has_reservations()
+    try:
+        # Si justo se registra una reserva para este cliente, la clave foranea lo detiene.
+        with db.begin_nested():
+            db.delete(customer)
+            db.flush()
+    except IntegrityError as exc:
+        if sqlstate(exc) != FOREIGN_KEY_VIOLATION:
+            raise
+        raise _has_reservations() from exc

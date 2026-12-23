@@ -8,6 +8,7 @@
 - SPEC-14 Alquileres. `SPEC-14-alquileres.md`. Propuesta.
 - SPEC-15 Gestión de usuarios. `SPEC-15-usuarios.md`. Propuesta.
 - SPEC-16 Reporte Excel. `SPEC-16-reporte.md`. Propuesta.
+- SPEC-17 Clientes. `SPEC-17-clientes.md`. Implementada (sin revisar en navegador).
 
 ## Plantilla
 

@@ -20,6 +20,15 @@ const ReservationDetailPage = lazy(() =>
 const ReservationEditPage = lazy(() =>
   import('@/pages/reservation-edit').then((m) => ({ default: m.ReservationEditPage })),
 )
+const CustomersPage = lazy(() =>
+  import('@/pages/customers').then((m) => ({ default: m.CustomersPage })),
+)
+const CustomerNewPage = lazy(() =>
+  import('@/pages/customer-new').then((m) => ({ default: m.CustomerNewPage })),
+)
+const CustomerEditPage = lazy(() =>
+  import('@/pages/customer-edit').then((m) => ({ default: m.CustomerEditPage })),
+)
 const UsersPage = lazy(() => import('@/pages/users').then((m) => ({ default: m.UsersPage })))
 const UserNewPage = lazy(() => import('@/pages/user-new').then((m) => ({ default: m.UserNewPage })))
 const UserEditPage = lazy(() =>
@@ -44,6 +53,9 @@ export function AppRouter() {
               <Route path={ROUTES.reservationNew} element={<ReservationNewPage />} />
               <Route path={ROUTES.reservationDetail} element={<ReservationDetailPage />} />
               <Route path={ROUTES.reservationEdit} element={<ReservationEditPage />} />
+              <Route path={ROUTES.customers} element={<CustomersPage />} />
+              <Route path={ROUTES.customerNew} element={<CustomerNewPage />} />
+              <Route path={ROUTES.customerEdit} element={<CustomerEditPage />} />
               <Route element={<RequireRole roles={['superadmin', 'admin']} />}>
                 <Route path={ROUTES.users} element={<UsersPage />} />
                 <Route path={ROUTES.userNew} element={<UserNewPage />} />

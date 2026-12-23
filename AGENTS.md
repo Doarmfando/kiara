@@ -2,7 +2,7 @@
 
 Sistema web para registrar alquileres de una cancha de grass: clientes, horarios sin cruces, pagos (Yape o efectivo) y reporte Excel para el contador. Lo usan el administrador (dueña del negocio), hasta dos trabajadores y los desarrolladores (superadmin), desde laptop y celular.
 
-Estado al 2026-12-13: API completa con 103 pruebas (clientes, reservas sin cruces, pagos, Inicio, usuarios, Excel) y front con todas las pantallas de las specs, verificado por lint y build (sin navegador). Correcciones de diseño del 2026-12-13 hechas (PEN-19): día de 24 horas sin jornada (ADR-18) y horas escritas a mano. Base local `kiara` con migraciones aplicadas. Despliegue en Railway en curso (PEN-05): front en línea; la API espera la corrección de arranque (B-35). Detalle en `docs/bitacora/README.md`.
+Estado al 2026-12-13: API completa con 103 pruebas (clientes, reservas sin cruces, pagos, Inicio, usuarios, Excel) y front con todas las pantallas de las specs, verificado por lint y build (sin navegador). Correcciones de diseño del 2026-12-13 hechas (PEN-19): día de 24 horas sin jornada (ADR-18) y horas escritas a mano. Base local `kiara` con migraciones aplicadas. Desplegado en Railway el 2026-12-14 (PEN-05): front, API y base en línea; detalle en `docs/despliegue/README.md`. Pantalla de Clientes el 2026-12-22 (PEN-20): ver, crear, editar y borrar; la API llega a 107 pruebas. Detalle en `docs/bitacora/README.md`.
 
 ## Mapa
 
